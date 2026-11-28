@@ -3747,26 +3747,37 @@ const app = {
         const gl = document.createElement('div');
         gl.className = 'js-section-lbl';
         gl.textContent='Rasgos'; db.appendChild(gl);
-        // v88: el texto completo ya está en Aptitudes → Rasgos; aquí solo el
-        // nombre de cada rasgo y un enlace hasta allí, para no repetirlo.
-        const gw = document.createElement('div'); gw.style.cssText='display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px';
+        // v88: solo el nombre de cada rasgo; al tocarlo se despliega su texto
+        // debajo (como las tarjetas de Talento). Otro toque lo cierra.
+        const gw = document.createElement('div'); gw.className='rasgo-chips';
+        const panel = document.createElement('div'); panel.className='rasgo-desc'; panel.id='rasgo_desc_detalle';
+        panel.setAttribute('role','region'); panel.hidden = true;
+        let previo = '';
         fijos.forEach(g => {
           const txt = this._sanitize(this._sinPrefijoRasgo(g));
-          const m = txt.match(/^([^:.]{2,48}):/);
-          // «Además: …» completa la Afinidad de la línea anterior; no es un rasgo con nombre.
-          if (m && /^además$/i.test(m[1].trim())) return;
-          const s=document.createElement('span'); s.className='tbadge' + (this._esInconveniente(g) ? ' tbadge-contra' : '');
-          s.textContent='✦ '+(m ? m[1].trim() : txt); gw.appendChild(s);
+          const m = txt.match(/^([^:.]{2,48}):\s*/);
+          if (m && /^además$/i.test(m[1].trim())) {
+            // «Además: …» completa el rasgo anterior (la Afinidad): se añade a su texto.
+            const ant = gw.lastElementChild; if (ant) ant.dataset.desc += '\n' + txt;
+            return;
+          }
+          const b=document.createElement('button'); b.type='button';
+          b.className='tbadge rasgo-chip' + (this._esInconveniente(g) ? ' tbadge-contra' : '');
+          b.textContent='✦ '+(m ? m[1].trim() : txt);
+          b.dataset.desc = m ? txt.slice(m[0].length) : txt;
+          b.setAttribute('aria-expanded','false'); b.setAttribute('aria-controls', panel.id);
+          b.addEventListener('click', () => {
+            const abierto = b.getAttribute('aria-expanded') === 'true';
+            gw.querySelectorAll('.rasgo-chip').forEach(x => x.setAttribute('aria-expanded','false'));
+            if (abierto) { panel.hidden = true; return; }
+            b.setAttribute('aria-expanded','true');
+            panel.textContent = b.dataset.desc;
+            panel.hidden = false;
+            vibrar(4);
+          });
+          gw.appendChild(b);
         });
-        db.appendChild(gw);
-        const ir = document.createElement('button'); ir.type='button'; ir.className='detalle-ir';
-        ir.textContent = 'Ver rasgos en Aptitudes →';
-        ir.addEventListener('click', () => {
-          this.goToPage(2);
-          const f = document.getElementById('fold_rasgos');
-          if (f) { f.open = true; setTimeout(() => f.scrollIntoView({behavior:'smooth', block:'start'}), 380); }
-        });
-        db.appendChild(ir);
+        db.appendChild(gw); db.appendChild(panel);
       }
 
       // Lo que el jugador ELIGIÓ, no lo que podía elegir.
