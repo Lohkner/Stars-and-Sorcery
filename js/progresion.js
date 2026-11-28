@@ -125,7 +125,8 @@
     if (o.pv === 'todo') {
       nuevoPv = maxPv;
     } else if (o.pv === 'mitad') {
-      nuevoPv = Math.min(maxPv, curPv + Math.floor(maxPv / 2));
+      // Manual (27-11-2026): «la mitad de tus PV máximos […], redondeando hacia arriba».
+      nuevoPv = Math.min(maxPv, curPv + Math.ceil(maxPv / 2));
     } else if (o.pv === '1d8+con') {
       const modCon = this._statFinal('CON').mod;
       const d8 = 1 + Math.floor(Math.random() * 8);

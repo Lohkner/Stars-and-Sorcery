@@ -1,4 +1,18 @@
-# S&S Companion — v86.0
+# S&S Companion — v87.0
+
+## Novedades v87.0 — Manuales del 27-11-2026 (pack editor)
+
+`CACHE_VERSION` sube a `ss-companion-v157` y `RULES_DATA_VERSION` a `v1-official-n27`.
+
+- Pasada editorial en Talentos, Descriptores, Trasfondos, Axiomas y Rituales: «DJ» pasa a
+  «Director», «vosotros» a «ustedes», rayas incisas pegadas y fórmulas sin espacios.
+- Armadura del Devoto: solo SAB 13+ e Iniciado en Divinidad; Grados 2 y 3 reescritos.
+- Axiomas de Dominio: solo los dos propios del Dominio cuestan 1 menos; los otros cuatro,
+  su Coste normal. Carga de Disrupción y otras Salvaciones van «contra tu CD de Talento».
+- Rasgos: Pericia Flexible (la Pericia vale hasta tu siguiente turno, también en Reacciones
+  y Salvaciones), Preparación (los Preparativos se escriben cuando quieras) y el Legado
+  del Ambicioso (la habilidad extra se elige al terminar el Paso 4).
+- Descanso Largo Inseguro: la mitad de los PV máximos se redondea hacia arriba.
 
 ## Novedades v86.0 — Manuales del 14-11-2026: Dominios con seis Axiomas
 

@@ -124,7 +124,7 @@ const DESCANSOS = [
     pv:'1d8+con', reservas:.25 },
   { id:'largo_inseg', nombre:'Descanso Largo — Inseguro', dur:'6 h',
     coste:'1 Ración',
-    txt:'Mitad de PV máximos y mitad de Reservas. No reduce la Fatiga.',
+    txt:'Mitad de PV máximos y mitad de cada Reserva, redondeando arriba. No reduce la Fatiga.',
     pv:'mitad',   reservas:.5 },
   { id:'largo_seg',   nombre:'Descanso Largo — Seguro',   dur:'8 h',
     coste:'1 Ración + entorno adecuado',
