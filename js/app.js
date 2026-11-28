@@ -3747,9 +3747,26 @@ const app = {
         const gl = document.createElement('div');
         gl.className = 'js-section-lbl';
         gl.textContent='Rasgos'; db.appendChild(gl);
-        const gw = document.createElement('div'); gw.style.cssText='display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px';
-        fijos.forEach(g => { const s=document.createElement('span'); s.className='tbadge' + (this._esInconveniente(g) ? ' tbadge-contra' : ''); s.textContent='✦ '+this._sanitize(this._sinPrefijoRasgo(g)); gw.appendChild(s); });
+        // v88: el texto completo ya está en Aptitudes → Rasgos; aquí solo el
+        // nombre de cada rasgo y un enlace hasta allí, para no repetirlo.
+        const gw = document.createElement('div'); gw.style.cssText='display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px';
+        fijos.forEach(g => {
+          const txt = this._sanitize(this._sinPrefijoRasgo(g));
+          const m = txt.match(/^([^:.]{2,48}):/);
+          // «Además: …» completa la Afinidad de la línea anterior; no es un rasgo con nombre.
+          if (m && /^además$/i.test(m[1].trim())) return;
+          const s=document.createElement('span'); s.className='tbadge' + (this._esInconveniente(g) ? ' tbadge-contra' : '');
+          s.textContent='✦ '+(m ? m[1].trim() : txt); gw.appendChild(s);
+        });
         db.appendChild(gw);
+        const ir = document.createElement('button'); ir.type='button'; ir.className='detalle-ir';
+        ir.textContent = 'Ver rasgos en Aptitudes →';
+        ir.addEventListener('click', () => {
+          this.goToPage(2);
+          const f = document.getElementById('fold_rasgos');
+          if (f) { f.open = true; setTimeout(() => f.scrollIntoView({behavior:'smooth', block:'start'}), 380); }
+        });
+        db.appendChild(ir);
       }
 
       // Lo que el jugador ELIGIÓ, no lo que podía elegir.

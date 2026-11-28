@@ -4645,6 +4645,15 @@ html.entrando .screen{transition-duration:.26s,.55s}
    tamaño óptico que ◆ ✦ ◈ y el color del texto que lo rodea. */
 .ico-rayo{width:.95em;height:.95em;margin-right:0;vertical-align:-.12em}
 .dc-glifo .ico-rayo{width:1.05em;height:1.05em;display:block}
+/* v88: con glifo, Grado y flecha, `space-between` dejaba el nombre centrado.
+   Glifo de ancho fijo y nombre que ocupa el hueco: todos empiezan en la misma línea. */
+.dch .dc-glifo{width:1.1em;text-align:center;display:inline-flex;justify-content:center;margin-right:9px}
+.dch .dct{flex:1;min-width:0;text-align:left}
+.dch .dc-gbadge{margin:0 9px 0 8px;flex-shrink:0}
+/* v88: enlace de Detalle → Linaje hasta Aptitudes → Rasgos. */
+.detalle-ir{display:inline-flex;align-items:center;min-height:44px;margin:0 0 8px;padding:0 2px;border:0;background:none;
+  color:var(--gold);font-family:var(--fd);font-size:var(--fs-sm);letter-spacing:.04em;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+@media(hover:hover){.detalle-ir:hover{color:var(--goldb)}}
 
 /* Revisión v84: «Notas Rápidas» medía 26 px de alto; zona táctil de 44. */
 #notes-summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
