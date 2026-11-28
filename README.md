@@ -3,8 +3,8 @@
 ## Novedades v88.0 — Talentos alineados a la izquierda
 
 - **Talentos activos (Aptitudes):** el nombre de cada Talento empieza a la izquierda, justo tras su glifo de tipo, y todos quedan en la misma línea; el Grado y la flecha siguen a la derecha. Antes `space-between` repartía los cuatro elementos y dejaba el nombre centrado. Comprobado a 390 px con los cuatro tamaños de letra, sin desbordes.
-- **Rasgos de linaje en un solo sitio:** Detalle → Linaje ya no repite el texto entero de cada rasgo (está en Aptitudes → Rasgos). Muestra solo sus nombres; al tocar uno se despliega su texto justo debajo (como las tarjetas de Talento), tocar otro cambia el texto y tocar el mismo lo cierra. Las líneas «Además: …» que completan una Afinidad se añaden al texto de esa Afinidad en vez de salir como rasgo aparte.
-- Caché `ss-companion-v160`.
+- **Rasgos desplegables (Aptitudes → Rasgos y Detalle → Linaje):** cada rasgo es una fila con su nombre que se abre justo debajo con su texto, como las tarjetas de Talento; conservan el filete dorado (rojo en los Inconvenientes). Los que no tienen texto (Vínculo y equipo del Trasfondo) quedan como fila simple. Las líneas «Además: …» que completan una Afinidad se suman al texto de esa Afinidad en vez de salir como rasgo aparte.
+- Caché `ss-companion-v161`.
 
 ## Novedades v87.0 — Manuales del 27-11-2026 (pack editor)
 

@@ -946,17 +946,10 @@ const app = {
     const desc = this.DB.descriptors?.[document.getElementById('sel_desc')?.value];
     const bg   = this.DB.backgrounds?.[document.getElementById('sel_bg')?.value];
     tl.innerHTML = '';
-    [...this._grantFijos(desc), ...(bg?.grant || [])].forEach(g => {
-      const b = document.createElement('span');
-      b.className = 'tbadge' + (this._esInconveniente(g) ? ' tbadge-contra' : ''); b.textContent = '✦ ' + this._sinPrefijoRasgo(g);
-      tl.appendChild(b);
-    });
+    this._pintaRasgos(tl, [...this._grantFijos(desc), ...(bg?.grant || [])]);
     const elegidas = this._descEleccionesElegidas ? this._descEleccionesElegidas() : [];
     elegidas.forEach(({ valor, texto }) => {
-      const b = document.createElement('span');
-      b.className = 'tbadge tbadge-elegido';
-      b.textContent = '✦ ' + valor + (texto ? ': ' + texto : '');
-      tl.appendChild(b);
+      tl.appendChild(this._rasgoItem(this._sanitize(valor), this._sanitize(texto || ''), 'tbadge-elegido'));
     });
     const mu = this._mutaciones ? this._mutaciones() : null;
     if (mu && mu.libre > 0) {
@@ -987,6 +980,43 @@ const app = {
         || /^Elige\s+\S+\s+[^:]+:/i.test(g);
   },
   _grantFijos(d)      { return (d?.grant || []).filter(g => !this._esEleccion(g)); },
+  /** v88: rasgos desplegables (Aptitudes → Rasgos y Detalle → Linaje).
+      «Nombre: texto» → fila con el nombre que se abre debajo con su texto.
+      Una línea «Además: …» completa el rasgo anterior (la Afinidad). */
+  _pintaRasgos(cont, grants) {
+    let ultimo = null;
+    grants.forEach(g => {
+      const txt = this._sanitize(this._sinPrefijoRasgo(g));
+      const m = txt.match(/^([^:.]{2,48}):\s*/);
+      if (m && /^además$/i.test(m[1].trim()) && ultimo) {
+        const body = ultimo.querySelector('.rasgo-body');
+        if (body) body.textContent += '\n' + txt;
+        return;
+      }
+      const cuerpo = m ? txt.slice(m[0].length) : '';
+      ultimo = this._rasgoItem(m ? m[1].trim() : txt, cuerpo.charAt(0).toUpperCase() + cuerpo.slice(1),
+                               this._esInconveniente(g) ? 'tbadge-contra' : '');
+      cont.appendChild(ultimo);
+    });
+  },
+  _rasgoItem(nombre, desc, clase) {
+    if (!desc) {   // sin texto que desplegar (p. ej. «Kit de sanador»): fila simple
+      const s = document.createElement('div');
+      s.className = 'tbadge rasgo-item rasgo-simple' + (clase ? ' ' + clase : '');
+      s.textContent = '✦ ' + nombre;
+      return s;
+    }
+    const d = document.createElement('details');
+    d.className = 'tbadge rasgo-item' + (clase ? ' ' + clase : '');
+    const s = document.createElement('summary'); s.className = 'rasgo-sum';
+    const n = document.createElement('span'); n.className = 'rasgo-nom'; n.textContent = '✦ ' + nombre;
+    const a = document.createElement('span'); a.className = 'rasgo-fl'; a.setAttribute('aria-hidden', 'true'); a.textContent = '▾';
+    s.append(n, a);
+    const b = document.createElement('div'); b.className = 'rasgo-body'; b.textContent = desc;
+    d.append(s, b);
+    d.addEventListener('toggle', () => { if (d.open) vibrar(4); });
+    return d;
+  },
   /** Solo para pintar: «Rasgo — Implacable: …» → «Implacable: …». */
   _sinPrefijoRasgo(g) { return String(g || '').replace(/^\s*Rasgo\s*[—–-]\s*/i, ''); },
   /** Solo para pintar: los Inconvenientes llevan otro color de filete. */
@@ -3747,37 +3777,10 @@ const app = {
         const gl = document.createElement('div');
         gl.className = 'js-section-lbl';
         gl.textContent='Rasgos'; db.appendChild(gl);
-        // v88: solo el nombre de cada rasgo; al tocarlo se despliega su texto
-        // debajo (como las tarjetas de Talento). Otro toque lo cierra.
-        const gw = document.createElement('div'); gw.className='rasgo-chips';
-        const panel = document.createElement('div'); panel.className='rasgo-desc'; panel.id='rasgo_desc_detalle';
-        panel.setAttribute('role','region'); panel.hidden = true;
-        let previo = '';
-        fijos.forEach(g => {
-          const txt = this._sanitize(this._sinPrefijoRasgo(g));
-          const m = txt.match(/^([^:.]{2,48}):\s*/);
-          if (m && /^además$/i.test(m[1].trim())) {
-            // «Además: …» completa el rasgo anterior (la Afinidad): se añade a su texto.
-            const ant = gw.lastElementChild; if (ant) ant.dataset.desc += '\n' + txt;
-            return;
-          }
-          const b=document.createElement('button'); b.type='button';
-          b.className='tbadge rasgo-chip' + (this._esInconveniente(g) ? ' tbadge-contra' : '');
-          b.textContent='✦ '+(m ? m[1].trim() : txt);
-          b.dataset.desc = m ? txt.slice(m[0].length) : txt;
-          b.setAttribute('aria-expanded','false'); b.setAttribute('aria-controls', panel.id);
-          b.addEventListener('click', () => {
-            const abierto = b.getAttribute('aria-expanded') === 'true';
-            gw.querySelectorAll('.rasgo-chip').forEach(x => x.setAttribute('aria-expanded','false'));
-            if (abierto) { panel.hidden = true; return; }
-            b.setAttribute('aria-expanded','true');
-            panel.textContent = b.dataset.desc;
-            panel.hidden = false;
-            vibrar(4);
-          });
-          gw.appendChild(b);
-        });
-        db.appendChild(gw); db.appendChild(panel);
+        // v88: cada rasgo es una fila desplegable con su texto debajo de su nombre.
+        const gw = document.createElement('div'); gw.className='rasgo-lista';
+        this._pintaRasgos(gw, fijos);
+        db.appendChild(gw);
       }
 
       // Lo que el jugador ELIGIÓ, no lo que podía elegir.

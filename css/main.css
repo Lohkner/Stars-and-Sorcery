@@ -4650,16 +4650,24 @@ html.entrando .screen{transition-duration:.26s,.55s}
 .dch .dc-glifo{width:1.1em;text-align:center;display:inline-flex;justify-content:center;margin-right:9px}
 .dch .dct{flex:1;min-width:0;text-align:left}
 .dch .dc-gbadge{margin:0 9px 0 8px;flex-shrink:0}
-/* v88: Detalle → Linaje. Nombres de rasgo tocables; el texto se despliega debajo. */
-.rasgo-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.rasgo-chip{min-height:40px;cursor:pointer;font:inherit;text-align:left;display:inline-flex;align-items:center;gap:6px}
-.rasgo-chip::after{content:'▾';display:inline-block;font-size:.8em;color:var(--muted);transition:transform .18s}
-.rasgo-chip[aria-expanded="true"]{border-color:var(--gold);background:rgba(var(--gold-rgb),.1)}
-.rasgo-chip[aria-expanded="true"]::after{transform:rotate(180deg);color:var(--gold)}
-.rasgo-desc{white-space:pre-line;margin:0 0 10px;padding:10px 12px;border-left:2px solid var(--gold);
-  background:rgba(var(--gold-rgb),.05);line-height:1.5;animation:rasgoIn .18s ease-out}
+/* v88: rasgos desplegables (Aptitudes → Rasgos y Detalle → Linaje). Conservan
+   el filete de .tbadge; el nombre abre su texto justo debajo. */
+.rasgo-lista{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+#traits_list .rasgo-item{flex:1 1 100%}
+.rasgo-item{padding:0;display:block}
+.rasgo-simple{padding:9px 11px}
+details.rasgo-item > summary.rasgo-sum{list-style:none;display:flex;align-items:center;gap:8px;min-height:42px;padding:6px 11px;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;font-family:var(--fb);font-size:var(--fs-md);color:var(--text);
+  letter-spacing:normal;text-transform:none}
+details.rasgo-item > summary.rasgo-sum::before{content:none}
+.rasgo-sum::-webkit-details-marker{display:none}
+.rasgo-nom{flex:1;min-width:0;font-weight:600}
+.rasgo-fl{flex-shrink:0;font-size:var(--fs-sm);color:var(--muted);transition:transform .18s}
+.rasgo-item[open] .rasgo-fl{transform:rotate(180deg);color:var(--gold)}
+.rasgo-body{white-space:pre-line;padding:0 11px 10px;color:var(--dim);animation:rasgoIn .18s ease-out}
+.rasgo-sum:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 @keyframes rasgoIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.rasgo-desc{animation:none}.rasgo-chip::after{transition:none}}
+@media (prefers-reduced-motion:reduce){.rasgo-body{animation:none}.rasgo-fl{transition:none}}
 
 /* Revisión v84: «Notas Rápidas» medía 26 px de alto; zona táctil de 44. */
 #notes-summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
