@@ -52,7 +52,7 @@
      texto no aplica porque encima va blanco. */
   --blood:  #e07a88;
   --blood-fill:#d45363;
-  --ember:  #d9542a;
+  --ember:  #e2643a;
   --ice:    #3d8fc2;
   --sage:   #3fa06c;
 
@@ -68,7 +68,7 @@
   --goldb-rgb: 224,194,126;
   --danger-rgb: 168,42,58;
   --crimson-rgb: 110,21,37;
-  --ember-rgb: 217,84,42;
+  --ember-rgb: 226,100,58;
   --ice-rgb: 61,143,194;
   --sage-rgb: 63,160,108;
   /* Metal de medallas, marcos y sellos: pulido (1-4), suave (s) y
@@ -971,7 +971,7 @@ input[type=radio]:checked::after{transform:scale(1)}
 }
 .atk-hdr{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 2px}
 .atk-nm{font-family:var(--fd);font-size:var(--fs-lg);color:var(--goldb);font-weight:600;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70%}
-.atk-role-badge{font-family:var(--fm);font-size:var(--fs-2xs);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:rgba(var(--border-rgb),.4);padding:2px 8px;border-radius:20px;border:1px solid var(--edge);flex-shrink:0}
+.atk-role-badge{font-family:var(--fm);font-size:var(--fs-2xs);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);background:rgba(var(--border-rgb),.4);padding:2px 8px;border-radius:20px;border:1px solid var(--edge);flex-shrink:0}
 .atk-stats-line{font-family:var(--fm);font-size:var(--fs-sm);color:var(--muted);padding:0 12px 5px;letter-spacing:.02em}
 .atk-btns{display:grid;grid-template-columns:1fr 1px 1fr;margin:0 10px 10px;border:1px solid var(--edge);border-radius:var(--r);overflow:hidden;background:rgba(var(--void-rgb),.4)}
 .atk-btn-sep{background:rgba(var(--border-rgb),.4)}
@@ -2003,9 +2003,9 @@ input:focus-visible,textarea:focus-visible{outline:none}
 :root[data-estilo="clasico"] .pt,:root[data-estilo="clasico"] .dvdr,
 :root[data-estilo="clasico"] .set-lbl,:root[data-estilo="clasico"] .set-sum{letter-spacing:.08em}
 
-[data-theme="void"]{--edge-soft:rgba(51,51,51,.35);--edge:rgba(51,51,51,.55);--edge-strong:rgba(51,51,51,.75);--edge-gold:rgba(136,136,136,.4);--edge-gold-strong:rgba(136,136,136,.55);--void:#020202;--deep:#060606;--surface:#0c0c0c;--raised:#111111;--panel:#181818;--rim:#252525;--border:#333333;--muted:#818181;--dim:#999999;--text:#cccccc;--bright:#f0f0f0;--gold:#888888;--goldb:#aaaaaa;--crimson:#1a1a1a;--blood:#b06a6e;--blood-fill:#8a4a4e;--ember:#8e7a52;--ice:#6a8299;--sage:#7d9c80;
+[data-theme="void"]{--edge-soft:rgba(51,51,51,.35);--edge:rgba(51,51,51,.55);--edge-strong:rgba(51,51,51,.75);--edge-gold:rgba(136,136,136,.4);--edge-gold-strong:rgba(136,136,136,.55);--void:#020202;--deep:#060606;--surface:#0c0c0c;--raised:#111111;--panel:#181818;--rim:#252525;--border:#333333;--muted:#8a8a8a;--dim:#999999;--text:#cccccc;--bright:#f0f0f0;--gold:#888888;--goldb:#aaaaaa;--crimson:#1a1a1a;--blood:#c27e82;--blood-fill:#8a4a4e;--ember:#a38c5f;--ice:#7b94ac;--sage:#7d9c80;
   --void-rgb:2,2,2;--deep-rgb:6,6,6;--surface-rgb:12,12,12;--raised-rgb:17,17,17;--border-rgb:51,51,51;
-  --gold-rgb:136,136,136;--goldb-rgb:170,170,170;--danger-rgb:138,74,78;--crimson-rgb:26,26,26;--ember-rgb:142,122,82;--ice-rgb:106,130,153;--sage-rgb:125,156,128;
+  --gold-rgb:136,136,136;--goldb-rgb:170,170,170;--danger-rgb:138,74,78;--crimson-rgb:26,26,26;--ember-rgb:163,140,95;--ice-rgb:123,148,172;--sage-rgb:125,156,128;
   /* Acero en vez de oro */
   --metal-1:#dcdcdc;--metal-2:#a6a6a6;--metal-3:#5c5c5c;--metal-4:#c6c6c6;
   --metal-s1:#b9b9b9;--metal-s2:#9c9c9c;--metal-s3:#7a7a7a;--metal-s4:#b0b0b0;
@@ -2067,15 +2067,17 @@ body.port-border-none .port-card-edit{
   border:1px dashed rgba(var(--gold-rgb),.15);
 }
 
-[data-theme="arcane"]{--edge-soft:rgba(44,48,104,.35);--edge:rgba(44,48,104,.55);--edge-strong:rgba(44,48,104,.75);--edge-gold:rgba(160,96,232,.4);--edge-gold-strong:rgba(160,96,232,.55);
-  --void:#020308;--deep:#050610;--surface:#090b1a;--raised:#0e1024;--panel:#13162e;--rim:#1e2248;--border:#2c3068;
-  --muted:#7b7bb6;--dim:#8080c8;--text:#c0c0f0;--bright:#e8e8ff;
-  --gold:#a060e8;--goldb:#b878f8;
-  --crimson:#3a1080;--blood:#cc5a86;--blood-fill:#a8446b;--ember:#d9803f;--ice:#4090d8;--sage:#309890;
-  --void-rgb:2,3,8;--deep-rgb:5,6,16;--surface-rgb:9,11,26;--raised-rgb:14,16,36;--border-rgb:44,48,104;
-  --gold-rgb:160,96,232;--goldb-rgb:184,120,248;--danger-rgb:168,68,107;--crimson-rgb:58,16,128;--ember-rgb:217,128,63;--ice-rgb:64,144,216;--sage-rgb:48,152,144;
+/* Arcano (v88): tinta astral. Fondo índigo profundo, violeta claro para
+   títulos y un segundo acento cian (Ingenio, filete de los rasgos). */
+[data-theme="arcane"]{--edge-soft:rgba(43,56,114,.35);--edge:rgba(43,56,114,.55);--edge-strong:rgba(43,56,114,.75);--edge-gold:rgba(185,148,247,.4);--edge-gold-strong:rgba(185,148,247,.55);
+  --void:#03040e;--deep:#050818;--surface:#070a1f;--raised:#0d1330;--panel:#121a3d;--rim:#1d2752;--border:#2b3872;
+  --muted:#8a90c4;--dim:#9aa0d6;--text:#d3d4f6;--bright:#eeeefe;
+  --gold:#b994f7;--goldb:#cfb2ff;
+  --crimson:#3a1080;--blood:#e07aa8;--blood-fill:#b04a7c;--ember:#f0a066;--ice:#6fd3e6;--sage:#4fc0a8;
+  --void-rgb:3,4,14;--deep-rgb:5,8,24;--surface-rgb:7,10,31;--raised-rgb:13,19,48;--border-rgb:43,56,114;
+  --gold-rgb:185,148,247;--goldb-rgb:207,178,255;--danger-rgb:176,74,124;--crimson-rgb:58,16,128;--ember-rgb:240,160,102;--ice-rgb:111,211,230;--sage-rgb:79,192,168;
   /* Metal violeta */
-  --metal-1:#d2b4ff;--metal-2:#a060e8;--metal-3:#5b2f9e;--metal-4:#b878f8;
+  --metal-1:#e0ccff;--metal-2:#b994f7;--metal-3:#5b2f9e;--metal-4:#cfb2ff;
   --metal-s1:#b79be6;--metal-s2:#9a7ad6;--metal-s3:#7558b4;--metal-s4:#ad8fe0;
   --metal-b1:#dcc4ff;--metal-b3:#54299a;--metal-b4:#c08cfa;
   --metal-ink:#cfb2fb;--metal-in-1:#141030;--metal-in-2:#0b0a1e;
@@ -3149,7 +3151,7 @@ input.pillar-in:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(var(--g
   text-align:right;font-weight:600;color:var(--bright);
   font-variant-numeric:tabular-nums;line-height:1;
 }
-.est4 .e4-sep{color:var(--rim);margin:0 4px;font-size:var(--fs-md)}
+.est4 .e4-sep{color:var(--muted);margin:0 4px;font-size:var(--fs-md)}
 .est4 .e4-max{color:var(--muted);font-size:var(--fs-md);font-variant-numeric:tabular-nums}
 .est4 .e4-row-pv .e4-fin{font-size:1.3125rem !important;font-weight:700}
 .est4 .e4-row-pv .e4-sep{font-size:var(--fs-lg);margin:0 5px}
@@ -3680,6 +3682,18 @@ input.pillar-in:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(var(--g
   --tipo-disparador:#c0a47e; --tipo-modificador:#a9a9c9;
   --amber:#c2a276;
 }
+/* Arcano (v88): recursos y tipos en tonos fríos, para que no se confunda con Art Déco. */
+[data-theme="arcane"]{
+  --res-pv:#d45a8a;    --res-pv-ink:#f2a0c0;
+  --res-pv-bar:#3fbf9a; --res-pv-bar-ink:#7fe0c4;
+  --res-adr:#e08a4a;   --res-adr-ink:#f0b27e;
+  --res-ing:var(--ice); --res-ing-ink:#8fe0ee;
+  --res-carne:#9a3a86; --res-carne-ink:#e59ad6;
+  --tipo-pasivo:#c3c6ef; --tipo-habilitador:#76d9c4;
+  --tipo-disparador:#f08fb8; --tipo-modificador:#b9a2f6;
+  --amber:#f0c07a;
+}
+[data-theme="arcane"] .tbadge:not(.tbadge-contra):not(.tbadge-elegido):not(.tbadge-pendiente){border-left-color:var(--ice)}
 
 /* ── 1 · Rasgos e Inconvenientes: prosa legible con filete de color ── */
 .tbadge{

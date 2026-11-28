@@ -4,7 +4,9 @@
 
 - **Talentos activos (Aptitudes):** el nombre de cada Talento empieza a la izquierda, justo tras su glifo de tipo, y todos quedan en la misma línea; el Grado y la flecha siguen a la derecha. Antes `space-between` repartía los cuatro elementos y dejaba el nombre centrado. Comprobado a 390 px con los cuatro tamaños de letra, sin desbordes.
 - **Rasgos desplegables (Aptitudes → Rasgos y Detalle → Linaje):** cada rasgo es una fila con su nombre que se abre justo debajo con su texto, como las tarjetas de Talento; conservan el filete dorado (rojo en los Inconvenientes). Los que no tienen texto (Vínculo y equipo del Trasfondo) quedan como fila simple. Las líneas «Además: …» que completan una Afinidad se suman al texto de esa Afinidad en vez de salir como rasgo aparte.
-- Caché `ss-companion-v161`.
+- **Legibilidad de los temas:** el «/3» del contador de Talentos y las barras «/» de los recursos usaban el color del borde (contraste 1,3:1); ahora `--muted`. Las etiquetas «Principal / Secundaria» pasan a `--dim`. En Vacío suben `--muted`, `--ice`, `--ember` y `--blood`, y en Art Déco `--ember`: todos los colores de texto superan 4,5:1 sobre los paneles en los tres temas.
+- **Arcano con identidad propia:** fondo índigo más profundo, violeta más claro para títulos (`--gold` #b994f7) y un segundo acento cian (`--ice` #6fd3e6) para Ingenio y el filete de los rasgos. Recursos y tipos de Talento en tonos fríos (lavanda, aguamarina, rosa) para que no se confunda con Art Déco. Todos los colores de texto superan 5,5:1 sobre los paneles.
+- Caché `ss-companion-v163`.
 
 ## Novedades v87.0 — Manuales del 27-11-2026 (pack editor)
 
