@@ -46,6 +46,9 @@ const UI = (() => {
     'mousedown', 'mousemove', 'mouseup', 'click', 'dblclick', 'contextmenu',
   ];
 
+  /** Confirmaciones vivas (abiertas o en su ventana anti-fantasma). */
+  const abiertos = new Set();
+
   /** Etiquetas que activan el estilo destructivo automáticamente. */
   const DANGER_RE = /(eliminar|borrar|resetear|limpiar|sobreescribir|salir)/i;
 
@@ -69,6 +72,15 @@ const UI = (() => {
   function confirm(title, body, confirmLabel, onConfirm,
                    container = document.body, onCancel = null) {
 
+    // Un <dialog> abierto con showModal() vive en la «top layer», POR
+    // ENCIMA de cualquier z-index: una confirmación colgada de <body>
+    // quedaría invisible detrás de él mientras su escudo bloquea toda la
+    // pantalla (congelación). Se pinta dentro del diálogo modal abierto.
+    if (container === document.body) {
+      const modal = [...document.querySelectorAll('dialog[open]')].reverse()
+        .find(d => { try { return d.matches(':modal'); } catch (_) { return false; } });
+      if (modal) container = modal;
+    }
     const isBody = container === document.body;
     if (!isBody && getComputedStyle(container).position === 'static') {
       container.style.position = 'relative';
@@ -124,10 +136,33 @@ const UI = (() => {
     // dentro de la tarjeta. Tras el cierre (`absorbing = true`):
     // bloquea ABSOLUTAMENTE todo hasta que expire la ventana fantasma.
     let absorbing = false;
+    let absorbUntil = 0;
+    // ¿Se ve la tarjeta? Si su contenedor se cerró (un <dialog> cerrado
+    // con el botón Atrás de Android o con Escape) o la quitaron del DOM,
+    // el diálogo ya no se puede contestar: seguir bloqueando congelaría
+    // la app para siempre.
+    const visible = () => overlay.isConnected && card.getClientRects().length > 0;
     const shield = (e) => {
+      if (!absorbing && !visible()) {
+        // Autodefensa anti-congelación: este toque se traga (anti-traspaso)
+        // y el diálogo huérfano se da por cancelado.
+        e.stopPropagation();
+        if (e.cancelable) e.preventDefault();
+        close(false);
+        return;
+      }
+      if (absorbing && Date.now() > absorbUntil + 1500) {
+        // El temporizador de liberación no llegó (pestaña congelada en
+        // segundo plano): soltar ya y dejar pasar este toque.
+        finish();
+        return;
+      }
       if (absorbing || !card.contains(e.target)) {
         e.stopPropagation();
         if (e.cancelable) e.preventDefault();
+        // Tocar el fondo oscurecido cancela. Se decide aquí porque el
+        // escudo corta la propagación antes de que llegue al overlay.
+        if (!absorbing && e.type === 'pointerup' && e.target === overlay) close(false);
       }
     };
     SHIELD_EVENTS.forEach(evt =>
@@ -137,6 +172,22 @@ const UI = (() => {
       SHIELD_EVENTS.forEach(evt =>
         document.removeEventListener(evt, shield, { capture: true }));
     };
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      releaseShield();
+      overlay.remove();
+      abiertos.delete(overlay);
+      if (typeof app !== 'undefined' && !abiertos.size) app._confirmOpen = false;
+    };
+    abiertos.add(overlay);
+    // Vigía: si el diálogo deja de verse sin que nadie lo toque, se cierra
+    // solo (sin esperar a un toque que el escudo se tragaría).
+    const vigia = setInterval(() => {
+      if (finished) { clearInterval(vigia); return; }
+      if (!absorbing && !visible()) close(false);
+    }, 500);
 
     /* ── Cierre con garantía de ejecución única ────────────────── */
     const invoker = document.activeElement;   // para restaurar el foco
@@ -149,14 +200,14 @@ const UI = (() => {
 
       // Animación de salida; la tarjeta deja de recibir eventos ya.
       absorbing = true;
+      absorbUntil = Date.now() + GHOST_CLICK_WINDOW;
       overlay.classList.add('closing');
 
       setTimeout(() => overlay.remove(), EXIT_MS);
 
       // El escudo sobrevive a la ventana del click fantasma completa.
       setTimeout(() => {
-        releaseShield();
-        if (typeof app !== 'undefined') app._confirmOpen = false;
+        finish();
         // Restaurar el foco donde estaba antes de abrir el diálogo.
         if (invoker && document.contains(invoker)) {
           try { invoker.focus({ preventScroll: true }); } catch (_) {}
@@ -239,7 +290,12 @@ const UI = (() => {
    * @returns {Function}   Liberación anticipada (idempotente).
    */
   function ghostShield(ms = GHOST_CLICK_WINDOW) {
+    const hasta = Date.now() + ms;
     const absorb = (e) => {
+      // Autodefensa anti-congelación: si el temporizador no llegó a
+      // liberar (pestaña congelada en segundo plano), el primer toque
+      // pasada la fecha límite suelta el escudo y sigue su curso.
+      if (Date.now() > hasta + 1500) { release(); return; }
       e.stopPropagation();
       if (e.cancelable) e.preventDefault();
     };
@@ -256,5 +312,8 @@ const UI = (() => {
     return release;
   }
 
-  return { confirm, ghostShield, GHOST_CLICK_WINDOW };
+  /** ¿Hay alguna confirmación viva? (para el dispatcher [data-action]) */
+  const confirmAbierto = () => abiertos.size > 0;
+
+  return { confirm, ghostShield, confirmAbierto, GHOST_CLICK_WINDOW };
 })();

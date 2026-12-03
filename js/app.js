@@ -41,7 +41,12 @@ const app = {
       // intercepting the iOS-synthesised click), ignore clicks that don't
       // originate inside it. Prevents tap bleed-through to buttons (e.g.
       // "Guardar") sitting behind the modal.
-      if (this._confirmOpen) return;
+      if (this._confirmOpen) {
+        // Autodefensa: si la bandera quedó encendida sin ninguna
+        // confirmación viva, se apaga en vez de dejar muertos los botones.
+        if (UI.confirmAbierto()) return;
+        this._confirmOpen = false;
+      }
       const el = e.target.closest('[data-action]');
       if (!el) return;
       const fn = el.getAttribute('data-action');
@@ -600,16 +605,18 @@ const app = {
     // ── Ghost-click suppression ──
     // NOTE: inputs, textareas and selects are always excluded so the user
     // can tap, select text, and position the cursor without interference.
-    let _suppress = false;
+    let _suppress = false, _suppressUntil = 0;
     const GUARD_EVENTS = ['touchstart','pointerdown','mousedown','click'];
     const _guard = e => {
       if (!_suppress) return;
+      // Autodefensa: temporizador estrangulado → soltar en el primer toque tardío.
+      if (Date.now() > _suppressUntil + 1500) { _suppress = false; return; }
       if (e.target.closest('input,textarea,select')) return; // never suppress text fields
       e.stopPropagation(); e.preventDefault();
     };
     GUARD_EVENTS.forEach(t => w.addEventListener(t, _guard, {capture:true,passive:false}));
     const suppressFor = (ms = TIMING.SWIPE_SUPPRESS) => {
-      _suppress = true; setTimeout(() => { _suppress = false; }, ms);
+      _suppress = true; _suppressUntil = Date.now() + ms; setTimeout(() => { _suppress = false; }, ms);
     };
 
     const pageW = () => w.clientWidth || window.innerWidth;

@@ -1,4 +1,11 @@
-# S&S Companion — v89.0
+# S&S Companion — v89.1
+
+## Novedades v89.1 — La app ya no se congela tras una confirmación
+
+- **Causa:** mientras hay una confirmación abierta («¿Salir sin guardar?», «¿Eliminar…?», «Restaurar copia»…), un escudo bloquea todos los toques fuera de ella para que no traspasen, y el botón Volver y el resto de botones quedan en pausa. Si la confirmación dejaba de verse sin contestarse (su contenedor se cerraba con el Atrás de Android o con Escape, o quedaba tapada por Ajustes, que se pinta por encima de todo), el escudo seguía activo y la app parecía congelada.
+- **Arreglo, sin quitar la protección anti-traspaso:** la confirmación se pinta dentro del diálogo modal que esté abierto; si deja de verse, se cancela sola en medio segundo (o con el primer toque, que se absorbe); y los botones se reactivan si no queda ninguna confirmación viva. Tocar el fondo oscuro vuelve a cancelar (antes el propio escudo lo impedía).
+- Los escudos con temporizador (el de tras cerrar un diálogo y el del deslizamiento entre páginas) se sueltan con el primer toque si su temporizador no llegó a correr (app en segundo plano).
+- Caché `ss-companion-v165`.
 
 ## Novedades v89.0 — Manuales Official del 02-12-2026
 
