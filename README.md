@@ -1,4 +1,20 @@
-# S&S Companion — v88.0
+# S&S Companion — v89.0
+
+## Novedades v89.0 — Manuales Official del 02-12-2026
+
+`CACHE_VERSION` sube a `ss-companion-v164` y `RULES_DATA_VERSION` a `v1-official-n02`.
+
+- **Axiomas con sus nombres nuevos:** el Catálogo se reescribió en prosa; los datos salen de sus «Tablas de consulta». 277 Axiomas y Trucos cambian de nombre (Luz → Luz Arcana, Disipar Magia → Disipación, Puerta Dimensional → Traslación, Helar → Escarcha Súbita…). Se conservan las claves internas, así que los Axiomas aprendidos de las fichas guardadas siguen en su sitio.
+- **Trucos por Fuente rehechos** desde las listas del Catálogo (cada Fuente su lista, las tres comunes y su Truco insignia). Se van las entradas basura que se habían colado en esas listas.
+- **Truco de Afinidad:** se guarda por nombre, así que al cargar una ficha vieja se traduce al nombre nuevo (`TRUCO_RENAMES`).
+- **Dominios:** la línea de Axiomas de cada Mandato usa los nombres nuevos, de modo que el filtro «Mi Fuente» los sigue encontrando.
+- **Senda de Armas disuelta:** sus Talentos pasan a Combate (diez) y a Arsenal (Combate a Dos Armas); Maestro de Artilugios pasa de General a Arsenal. Combate y Arsenal siguen el orden del Compendio.
+- **Talentos nuevos:** Maestría de Armadura (dos escuelas: ligera y media, o pesada), Mano Rápida, Lanzador y Cinturón de Artilugios.
+- **Talentos retirados:** Golpe Táctico, Maestro de Posturas y Maestro de Armadura Pesada. Las fichas con Maestro de Armadura Pesada (o la antigua Defensa Marcial) pasan a Maestría de Armadura.
+- **Talentos reescritos:** Escuela de Combate, Maniobras de Combate (más Maniobras y CD de maniobra), Ímpetu Marcial, Ataque Adicional (ahora con tres Grados), Duelista Táctico (Leer al rival sustituye a Riposte), Postura de Combate, Torbellino, Defensor Implacable, Arsenal Personal, El Armero (Nivel 1), Armadura Arcana, Armadura de Poder, Camino de las Sombras y Transformación Ajena. El resto de cambios del Compendio y del Manual se aplicaron con el parcheador de texto.
+- Caché `ss-companion-v164`.
+
+## Novedades v88.0 — Talentos alineados a la izquierda
 
 ## Novedades v88.0 — Talentos alineados a la izquierda
 

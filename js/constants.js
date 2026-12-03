@@ -230,6 +230,26 @@ const TALENT_ID_RENAMES = {
      con el texto idéntico. */
   gadgeteer:                   'maestro_de_artilugios',
   legado_del_bestias:          'legado_de_la_manada',
+
+  /* ── Compendio Official del 02-12-2026 ──────────────────────────
+     Maestría de Armadura junta en un Talento con dos escuelas lo que
+     eran Defensa Marcial (ligera y media) y Maestro de Armadura Pesada. */
+  defensa_marcial:             'maestria_de_armadura',
+  maestro_de_armadura_pesada:  'maestria_de_armadura',
+};
+
+/** Trucos renombrados en el Catálogo Official del 02-12-2026. La Afinidad
+    de un linaje guarda el NOMBRE del Truco elegido (no su clave), así que
+    las fichas viejas se traducen al cargarlas. */
+const TRUCO_RENAMES = {
+  'Remendar': 'Remiendo', 'Lanza Mental': 'Punzada Mental', 'Mano Mágica': 'Mano del Mago',
+  'Ilusión Menor': 'Espejismo Menor', 'Caída de Pluma': 'Pluma de Vilano', 'Luz': 'Luz Arcana',
+  'Percibir Magia': 'Sentir lo Arcano', 'Impacto de Fuerza': 'Golpe Arcano', 'Resistir Elemento': 'Piel Templada',
+  'Taumaturgia': 'Presagio', 'Llama Sagrada': 'Fuego Sagrado', 'Velo de Silencio': 'Paso Callado',
+  'Prestidigitación': 'Truco de Feria', 'Descarga': 'Pulso Certero', 'Mensaje': 'Susurro Lejano',
+  'Rayo Ácido': 'Escupitajo Ácido', 'Raíces': 'Garra de la Tierra', 'Empuje': 'Ola de Fuerza',
+  'Llama': 'Lengua de Fuego', 'Ceguera de Tinta': 'Tinta Oscura', 'Explosión Sobrenatural': 'Estallido del Pacto',
+  'Helar': 'Escarcha Súbita', 'Destello': 'Fogonazo',
 };
 
 /** Inventory slots per card cap */

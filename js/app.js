@@ -4207,7 +4207,7 @@ const app = {
   },
 
   /** Axiomas de tu Dominio (Compendio, 14-11-2026): seis por Dominio, y
-      varios salen de otras Fuentes (Muro de Fuego, de Erudición, para Luz).
+      varios salen de otras Fuentes (Muro de Llamas, de Erudición, para Luz).
       Se leen de la línea «Axiomas — Nivel 1–2: …» del Mandato del Talento
       de Dominio que tenga el personaje. Devuelve claves de DB.spells. */
   _axiomasDominio() {
@@ -4324,7 +4324,7 @@ const app = {
       const nameSpan = document.createElement('span');
       nameSpan.className = 'apt-card__name';
       nameSpan.textContent = s.name || k;
-      // Doce Axiomas comparten nombre entre Fuentes distintas —Disipar Magia
+      // Doce Axiomas comparten nombre entre Fuentes distintas —Disipación
       // está en Erudición, Divinidad y Naturaleza, y a distinto Nivel en cada
       // una—. Sin la Fuente a la vista son tres tarjetas idénticas.
       if (s.source) {
@@ -5632,6 +5632,7 @@ const app = {
       Object.keys(data.skillAttr).forEach(k => { if (!(ren(k) in out.skillAttr)) out.skillAttr[ren(k)] = data.skillAttr[k]; });
     }
     const sel = { ...(data.selects || {}) };
+    if (TRUCO_RENAMES[sel.desc_eleccion_afinidad]) sel.desc_eleccion_afinidad = TRUCO_RENAMES[sel.desc_eleccion_afinidad];
     if ('filo_g_fisico' in sel) {
       if (!('filo_g_fisica' in sel)) sel.filo_g_fisica = sel.filo_g_fisico;
       delete sel.filo_g_fisico;
@@ -5770,6 +5771,7 @@ const app = {
     // Migración de talentos renombrados 1:1 (mapa en constants.js): si el id
     // guardado cambió de nombre sin cambiar de mecánica, se remapea al id/nombre
     // vigente para que _findTalent lo reconozca y muestre su contenido completo.
+    const yaPuestos = new Set();
     data.hidden_talents?.forEach(t=>{
       let tid = t.id, tname = t.value;
       const newId = tid && TALENT_ID_RENAMES[tid];
@@ -5777,6 +5779,10 @@ const app = {
         const migrated = this._findTalent(null, newId);
         if (migrated) { tid = migrated.id; tname = migrated.name; }
       }
+      // Dos Talentos viejos que acaban en el mismo (Defensa Marcial y Maestro
+      // de Armadura Pesada → Maestría de Armadura): una sola entrada.
+      if (tid && yaPuestos.has(tid)) return;
+      if (tid) yaPuestos.add(tid);
       const h=document.createElement('input');h.type='hidden';h.name='chk_talents_hidden';h.value=tname;h.setAttribute('data-desc',t.desc||'');h.setAttribute('data-grade',t.grade||'1');if(tid)h.setAttribute('data-id',tid);document.body.appendChild(h);
     });
     this.showTalentSummary(); this.updateTalentCount();
