@@ -1,4 +1,11 @@
-# S&S Companion — v89.1
+# S&S Companion — v89.2
+
+## Novedades v89.2 — Todos los rasgos con su descripción
+
+- **Trasfondo en Rasgos y en Detalle:** el Vínculo («Vínculo · Red Militar (Ud8)») despliega su regla del Manual (cap. 5): cómo se tira el Dado de Uso, qué pasa con 1–2 y la Maniobra de Apoyo. El kit de oficio despliega con qué habilidad se usa y qué pasa sin él; en las Vocaciones, que no la indican, se toma la del Trasfondo que lleva el mismo kit.
+- **Elecciones del linaje:** cada Experiencia elegida («Aguante», «Sensibilidad Arcana»…) despliega su texto, que ya venía entre paréntesis en la opción; el Truco de Afinidad despliega su efecto del Catálogo. En Detalle → Elecciones pasan de chips a filas desplegables, como los Rasgos.
+- Comprobado en 20 personajes al azar (128 rasgos) y en los 24 Trasfondos y Vocaciones: ninguno queda sin texto.
+- Caché `ss-companion-v166`.
 
 ## Novedades v89.1 — La app ya no se congela tras una confirmación
 

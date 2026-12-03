@@ -953,7 +953,8 @@ const app = {
     const desc = this.DB.descriptors?.[document.getElementById('sel_desc')?.value];
     const bg   = this.DB.backgrounds?.[document.getElementById('sel_bg')?.value];
     tl.innerHTML = '';
-    this._pintaRasgos(tl, [...this._grantFijos(desc), ...(bg?.grant || [])]);
+    this._pintaRasgos(tl, this._grantFijos(desc));
+    this._rasgosTrasfondo(bg).forEach(r => tl.appendChild(this._rasgoItem(r.nombre, r.desc, '')));
     const elegidas = this._descEleccionesElegidas ? this._descEleccionesElegidas() : [];
     elegidas.forEach(({ valor, texto }) => {
       tl.appendChild(this._rasgoItem(this._sanitize(valor), this._sanitize(texto || ''), 'tbadge-elegido'));
@@ -987,6 +988,40 @@ const app = {
         || /^Elige\s+\S+\s+[^:]+:/i.test(g);
   },
   _grantFijos(d)      { return (d?.grant || []).filter(g => !this._esEleccion(g)); },
+  /** Vínculo y kit de oficio del Trasfondo, con su texto de reglas (Manual
+      Básico, cap. 5). En los datos solo vienen como «Red Militar (Ud8)» y
+      «Kit de sanador (Medicina)»: sin esto se pintaban sin nada que desplegar.
+      La primera línea de `grant` es el Vínculo; el resto, el equipo. */
+  _rasgosTrasfondo(bg) {
+    const [vinculo, ...resto] = (bg?.grant || []).map(g => this._sanitize(g));
+    const out = [];
+    if (vinculo) {
+      const ud = (vinculo.match(/\((Ud\d+)\)\s*$/) || [])[1] || 'Ud8';
+      out.push({ nombre: 'Vínculo · ' + vinculo, desc:
+        `Tu red de contactos y reputación, medida con un Dado de Uso (empieza en ${ud}). Cuando la aprovechas —pides un favor, llamas a alguien que te debe, usas tu reputación para abrir una puerta—, el Director puede pedirte que tires el dado: con 1–2 baja un escalón y la relación se tensa. Agotado, no se puede usar hasta que lo reconstruyas en la historia.
+`
+        + 'Maniobra de Apoyo (una vez por sesión, antes de un conflicto): tiras el dado. Con 3 o más, un aliado tiene Ventaja en todas sus tiradas durante ese conflicto, o la diferencia de Escala entre el grupo y el objetivo queda neutralizada esa escena. Con 1–2, el dado baja y el apoyo no llega a tiempo.' });
+    }
+    resto.forEach(g => {
+      // «Kit de sanador (Medicina)»: el último paréntesis es la habilidad si
+      // empieza en mayúscula («(con ganzúas)» es parte del nombre).
+      const RX = /^(.*?)\s*\(([A-ZÁÉÍÓÚÑ][^()]*)\)\s*$/;
+      const m = g.match(RX);
+      const nombre = m ? m[1] : g;
+      let hab = m ? m[2] : '';
+      // Las Vocaciones nombran el kit sin habilidad: la del Trasfondo que lo lleva.
+      if (!hab) for (const b of Object.values(this.DB.backgrounds || {})) {
+        const x = (b.grant || []).slice(1).map(y => String(y).match(RX)).find(y => y && y[1] === nombre);
+        if (x) { hab = x[2]; break; }
+      }
+      out.push({ nombre, desc:
+        'Kit de oficio, equipo inicial del Trasfondo. '
+        + (hab ? `Se usa con ${hab.replace(/, ([^,]+)$/, ' o $1')}: tu Grado en esa habilidad mide cuánto sabes usarlo, sin pedir competencia aparte. `
+               : 'Tu Grado en la habilidad asociada mide cuánto sabes usarlo, sin pedir competencia aparte. ')
+        + 'Es un kit especializado: sin él la tarea se complica (Apéndice A) o, si la ficción lo exige, no puede intentarse.' });
+    });
+    return out;
+  },
   /** v88: rasgos desplegables (Aptitudes → Rasgos y Detalle → Linaje).
       «Nombre: texto» → fila con el nombre que se abre debajo con su texto.
       Una línea «Además: …» completa el rasgo anterior (la Afinidad). */
@@ -3797,11 +3832,10 @@ const app = {
         const el = document.createElement('div');
         el.className = 'js-section-lbl';
         el.textContent = 'Elecciones'; db.appendChild(el);
-        const ew = document.createElement('div'); ew.style.cssText='display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px';
-        elegidas.forEach(({etiqueta, valor}) => {
-          const s=document.createElement('span'); s.className='tbadge';
-          s.textContent = `${this._sanitize(etiqueta)}: ${this._sanitize(valor)}`;
-          ew.appendChild(s);
+        // Desplegables como los Rasgos: el nombre elegido y, debajo, su texto.
+        const ew = document.createElement('div'); ew.className='rasgo-lista';
+        elegidas.forEach(({valor, texto}) => {
+          ew.appendChild(this._rasgoItem(this._sanitize(valor), this._sanitize(texto || ''), 'tbadge-elegido'));
         });
         if (pendientes > 0) {
           const s=document.createElement('span'); s.className='tbadge';
@@ -4028,14 +4062,10 @@ const app = {
     }
     // La primera línea de `grant` es el Vínculo («Red Militar (Ud8)»); el
     // resto, el equipo del oficio.
-    const [vinculo, ...resto] = bg.grant || [];
-    if (vinculo) seccion('Vínculo', nodo('span', 'tbadge', vinculo),
-      nodo('p', 'bg-nota', 'Se tira al usar tu red de contactos: con 1–2, el dado baja un escalón.'));
-    if (resto.length) {
-      const w = nodo('div', 'bg-fila');
-      resto.forEach(g => w.appendChild(nodo('span', 'tbadge', g)));
-      seccion('Kit de oficio', w);
-    }
+    const [rv, ...rk] = this._rasgosTrasfondo(bg);
+    const lista = arr => { const w = nodo('div', 'rasgo-lista'); arr.forEach(r => w.appendChild(this._rasgoItem(r.nombre.replace(/^Vínculo · /, ''), r.desc, ''))); return w; };
+    if (rv) seccion('Vínculo', lista([rv]));
+    if (rk.length) seccion('Kit de oficio', lista(rk));
     if (bg.defecto) seccion('Defecto', nodo('p', 'js-detail-txt bg-defecto', bg.defecto));
     // Sin efecto mecánico: da contenido al Vínculo y al Defecto.
     if (bg.pregunta) seccion('Pregunta de origen', nodo('p', 'bg-nota', bg.pregunta));

@@ -210,13 +210,30 @@
     return e ? { muts: e.muts, defs: e.defs, libre: e.total - e.gastado } : null;
   };
 
+  /** Texto que se despliega bajo una elección en Rasgos. Las opciones de
+      Experiencia lo llevan entre paréntesis en su propio texto («Aguante
+      (+1 PV…)»); el Truco de Afinidad, el efecto de su ficha del Catálogo. */
+  function textoEleccion(sel) {
+    if (sel.id === 'desc_eleccion_afinidad') {
+      const t = Object.values(app.DB.spells || {}).find(s => s.type === 'trick' && s.name === sel.value);
+      if (!t) return '';
+      const txt = String(t.txt || '');
+      return 'Truco de Afinidad. ' + (txt.includes(' — ') ? txt.split(' — ').slice(1).join(' — ') : txt);
+    }
+    const op = sel.options[sel.selectedIndex]?.textContent || '';
+    const i = op.indexOf('(');
+    if (i < 0 || !op.trim().endsWith(')')) return '';
+    const cuerpo = op.slice(i + 1, op.lastIndexOf(')')).trim();
+    return cuerpo.charAt(0).toUpperCase() + cuerpo.slice(1) + (/[.!?]$/.test(cuerpo) ? '' : '.');
+  }
+
   /** Elecciones resueltas: [{etiqueta:'Mutaciones 1', valor:'Garras'}, …] */
   app._descEleccionesElegidas = function () {
     const out = [];
     document.querySelectorAll('#desc_choices select[id^="desc_eleccion"]').forEach(s => {
       if (!s.value) return;
       const et = s.previousSibling?.textContent || 'Elección';
-      out.push({ etiqueta: et, valor: s.value });
+      out.push({ etiqueta: et, valor: s.value, texto: textoEleccion(s) });
     });
     const e = estadoMutaciones();
     if (e) {
