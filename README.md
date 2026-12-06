@@ -1,4 +1,15 @@
-# S&S Companion — v89.2
+# S&S Companion — v90.0
+
+## Novedades v90.0 — Manuales Official del 06-12-2026
+
+`CACHE_VERSION` sube a `ss-companion-v167` y `RULES_DATA_VERSION` a `v1-official-n06`. El Catálogo de Axiomas no cambia.
+
+- **Armas avanzadas (Manual, Apéndice A):** la lista pasa de 5 a 16 armas con la tabla nueva: pistola compacta, pistola estándar, revólver pesado, subfusil, escopeta de combate, carabina, rifle de asalto, fusil de tirador, rifle de francotirador, ametralladora ligera, fusil antimaterial, ametralladora rotativa, lanzacohetes, lanzagranadas, pistola de plasma y sable de energía. Llevan sus propiedades nuevas (Ráfaga, Dispersión, Supresión), y las dos pistolas son simples, así que el Sagaz ya puede elegirlas. El rifle de asalto deja de ser Pesado.
+- **Asistente de creación:** no ofrece el lanzagranadas ni el lanzacohetes (las armas de área se ganan en juego); con una ametralladora da 5 cajas de cinta, y los cargadores vienen en paquete de 5.
+- **Equipo nuevo:** munición pesada (cajas de cinta, cohetes) y supresor; granadas (fragmentación, aturdimiento, vacío y antimateria); drones y equipo de campo (dron explorador, lanzagranadas y explosivo, sensores, mina, caja de munición, herramienta de reparación); curación de campo (kit de curación, vendajes, estimulantes, inyector, desfibrilador, bolsa médica y pociones). Aceite, kit de oficio y kit de sanador actualizan su texto.
+- **Compendio:** Maestro del Escudo gana Escudo Arrojadizo; Maestría de Armadura reduce con tu MOD de Talento; El Armero instala el módulo sin tirada y a mitad de precio (y empieza con uno); el dron de Dron de Reconocimiento es una criatura de NA 0 que marca enemigos; Grito de Mando da 5 + Nivel + MOD de PV temporales; Microdrón; cambiar de tamaño cuenta como cambiar de forma.
+- **Garras Naturales:** 1d6 + MOD FUE o DES, a elección.
+- Caché `ss-companion-v167`.
 
 ## Novedades v89.2 — Todos los rasgos con su descripción
 

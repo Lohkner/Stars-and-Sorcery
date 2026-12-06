@@ -792,6 +792,9 @@
     const k = S.arq;
     return Object.entries(app.DB.weapons || {})
       .filter(([id, w]) => id !== 'desarmado')
+      // Las armas de área (lanzagranadas, lanzacohetes) se ganan en juego,
+      // no al crear el personaje (Manual, Armas avanzadas).
+      .filter(([, w]) => !/se gana en juego/i.test(w.notes || ''))
       .filter(([, w]) => {
         if (k === 'audaz') return true;
         if (k === 'sagaz') return esSimple(w);
@@ -1205,11 +1208,13 @@
     // no se le mete en la mochila un macuto que no ha visto.
     const hayEquipo = S.paso >= 6;
     const armasItems = hayEquipo ? S.armas.map(k => meter('weapons', k)).filter(Boolean) : [];
-    // «Con su munición si es a distancia»: un carcaj de 20 o un cargador.
+    // «Con su munición si es a distancia: un carcaj de 20 flechas o virotes,
+    // 5 cargadores o, con una ametralladora, 5 cajas de cinta».
     if (hayEquipo) {
       const notas = S.armas.map(k => app.DB.weapons[k]?.notes || '').join(' ');
       if (/carcaj/i.test(notas)) meter('misc', 'carcaj');
       if (/cargador/i.test(notas)) meter('misc', 'cargador');
+      if (/caja de cinta/i.test(notas)) meter('misc', 'caja_cinta');
     }
     const eq = hayEquipo ? EQUIPO_ARQ[S.arq] : null;
     let armorItem = null, shieldItem = null;
