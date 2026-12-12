@@ -3086,6 +3086,11 @@ const app = {
       (ctx ? ctx.talentos.map(t => t.id) : hidden.map(h => h.getAttribute('data-id')))
         .filter(Boolean)
     );
+    // Grado que se tiene de cada Talento, para los requisitos que lo piden
+    // («Telepatía (Grado 3)»). En el Asistente todos van a Grado 1.
+    const gradoDe = {};
+    if (ctx) ctx.talentos.forEach(t => { gradoDe[(t.name || '').toLowerCase()] = 1; });
+    else hidden.forEach(h => { gradoDe[(h.value || '').toLowerCase()] = parseInt(h.getAttribute('data-grade'), 10) || 1; });
     // Split on · / • first; then split remaining chunks on commas that
     // separate distinct requirements (a comma followed by a Level/attr token),
     // while keeping attribute lists like "INT, SAB o CAR 13+" intact.
@@ -3102,6 +3107,13 @@ const app = {
     });
     parts.forEach(part => {
       let m;
+      // «cualquier atributo 15+» (Esfuerzo Supremo): basta el mejor.
+      if ((m = part.match(/^cualquier atributo\s*(\d+)/i))) {
+        const met = Math.max(0, ...STATS.map(k => stats[k] || 0)) >= parseInt(m[1], 10);
+        out.atoms.push({ kind:'attr', raw: part, met });
+        if (!met) { out.met = false; out.unmet.push(part); }
+        return;
+      }
       // Attribute alternatives where EACH has its own threshold:
       //   "FUE 13+ o DES 13+"  /  "FUE 14+ / DES 12+"
       const altPairs = [...part.matchAll(/\b(FUE|DES|CON|INT|SAB|CAR)\s*(\d+)\+?/gi)];
@@ -3185,7 +3197,7 @@ const app = {
         } else {
           // «Iniciado en Juramento o en Divinidad»: basta una de las dos.
           const pedidas = resto.split(/\s+o\s+|\s*[\/,]\s*/i)
-            .map(x => this._normSource(x.replace(/^en\s+/i, '')))
+            .map(x => this._normSource(x.replace(/^(?:iniciad[oa]\s+)?en\s+/i, '')))
             .filter(Boolean);
           met = pedidas.some(f => iniciadas.has(f));
           miss = 'Iniciado en ' + resto;
@@ -3227,7 +3239,11 @@ const app = {
       else if ((m = part.match(/^Grado\s+(\d)\s+en\s+(.+)$/i))) {
         const need = parseInt(m[1]);
         const opciones = m[2].split(/\s+o\s+|\s*,\s*/i).map(x => x.trim()).filter(Boolean);
-        const met = opciones.some(sk => this._gradoHabilidad(sk) >= need);
+        // «Grado 3 en la habilidad elegida»: vale cualquiera que lo tenga.
+        const todas = /^la habilidad elegida$/i.test(m[2])
+          ? Object.keys(ctx?.habilidades || { ...this._skillCounts(), ...this._lineageGrants(), ...(this._skillBonus || {}) })
+          : opciones;
+        const met = todas.some(sk => this._gradoHabilidad(sk) >= need);
         out.atoms.push({ kind:'skill', raw: part, met });
         if (!met) { out.met = false; out.unmet.push(`Grado ${need} en ${opciones.join(' o ')}`); }
       }
@@ -3252,7 +3268,9 @@ const app = {
           const candidates = baseName.split(/\s+o\s+/i).map(s => s.trim()).filter(s => s.length >= 4);
           const met = candidates.some(nm => {
             const tid = this._slugify ? this._slugify(nm) : nm.replace(/[^a-z0-9]+/g,'_');
-            return haveNames.has(nm) || haveIds.has(tid);
+            if (!haveNames.has(nm) && !haveIds.has(tid)) return false;
+            const pide = part.match(/\(Grado (\d)\)/i);
+            return !pide || (gradoDe[nm] || 1) >= parseInt(pide[1], 10);
           });
           out.atoms.push({ kind:'talent', raw: part, met });
           if (!met) { out.met = false; out.unmet.push(part.replace(/\s+/g,' ').trim()); }
@@ -3450,7 +3468,7 @@ const app = {
     const tokens = qn.split(/\s+/).filter(Boolean);
     const matchScore = t => {
       if (!searching) return 1;
-      const name = norm(t.name), desc = norm(t.desc), grds = norm((t.grades||[]).map(g=>g.d).join(' '));
+      const name = norm(t.name), desc = norm((t.linea || '') + ' ' + (t.desc || '')), grds = norm((t.grades||[]).map(g=>g.d).join(' '));
       // Las notas también entran en la búsqueda: los seis regalos de «Las
       // Concesiones» y los cuatro tabúes de «Lo Prohibido» viven ahí.
       const nts = norm((t.notes||[]).join(' '));
@@ -3518,6 +3536,11 @@ const app = {
         infoDiv.appendChild(tp);
       }
       const p = document.createElement('p'); p.textContent = t.desc||''; infoDiv.appendChild(p);
+      // «En una línea» (Compendio 12-12): qué hace, para elegir sin leer Grados.
+      if (t.linea) {
+        const ln = document.createElement('p'); ln.className = 'tc-linea'; ln.textContent = t.linea;
+        infoDiv.appendChild(ln);
+      }
       const grades = t.grades || [];
       const hiddenSel = sel ? [...document.querySelectorAll('input[name="chk_talents_hidden"]')].find(el=>el.value===t.name) : null;
       const maxG = grades.length ? Math.max(...grades.map(g=>g.g)) : 1;
@@ -3711,6 +3734,10 @@ const app = {
     const desc = document.createElement('div'); desc.style.marginBottom = '6px';
     desc.textContent = this._sanitize(tal?.desc || h.getAttribute('data-desc') || 'Sin descripción.');
     dcb.appendChild(desc);
+    if (tal?.linea) {
+      const ln = document.createElement('div'); ln.className = 'tc-linea'; ln.textContent = this._sanitize(tal.linea);
+      dcb.appendChild(ln);
+    }
 
     if (editable && grades.length > 1) {
       const gsel = document.createElement('div'); gsel.className = 'dc-gsel';
@@ -4367,7 +4394,8 @@ const app = {
       if (s.source) {
         const src = document.createElement('span');
         src.className = 'apt-card__src';
-        src.textContent = s.source;
+        // El insignia es uno de los 2 Trucos con que se abre su Fuente.
+        src.textContent = s.insignia && s.fuentes?.length ? 'Insignia de ' + s.fuentes[0] : s.source;
         nameSpan.appendChild(src);
       }
 
@@ -5818,7 +5846,13 @@ const app = {
       }
       // Dos Talentos viejos que acaban en el mismo (Defensa Marcial y Maestro
       // de Armadura Pesada → Maestría de Armadura): una sola entrada.
-      if (tid && yaPuestos.has(tid)) return;
+      // Se queda el Grado más alto de los dos.
+      if (tid && yaPuestos.has(tid)) {
+        const ya = document.querySelector(`input[name="chk_talents_hidden"][data-id="${tid}"]`);
+        const g = parseInt(t.grade, 10) || 1;
+        if (ya && g > (parseInt(ya.getAttribute('data-grade'), 10) || 1)) ya.setAttribute('data-grade', g);
+        return;
+      }
       if (tid) yaPuestos.add(tid);
       const h=document.createElement('input');h.type='hidden';h.name='chk_talents_hidden';h.value=tname;h.setAttribute('data-desc',t.desc||'');h.setAttribute('data-grade',t.grade||'1');if(tid)h.setAttribute('data-id',tid);document.body.appendChild(h);
     });

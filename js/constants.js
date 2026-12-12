@@ -236,6 +236,13 @@ const TALENT_ID_RENAMES = {
      eran Defensa Marcial (ligera y media) y Maestro de Armadura Pesada. */
   defensa_marcial:             'maestria_de_armadura',
   maestro_de_armadura_pesada:  'maestria_de_armadura',
+
+  /* ── Compendio Official del 12-12-2026 ──────────────────────────
+     Puntería Precisa es Maestría de Puntería con otro nombre y ocupa el
+     sitio de Tirador Preciso; Disección Arcana absorbe Mente Arcana. */
+  maestria_de_punteria:        'punteria_precisa',
+  tirador_preciso:             'punteria_precisa',
+  mente_arcana:                'diseccion_arcana',
 };
 
 /** Trucos renombrados en el Catálogo Official del 02-12-2026. La Afinidad

@@ -1,4 +1,16 @@
-# S&S Companion — v90.0
+# S&S Companion — v91.0
+
+## Novedades v91.0 — Manuales Official del 12-12-2026
+
+`CACHE_VERSION` sube a `ss-companion-v168` y `RULES_DATA_VERSION` a `v1-official-d12`. Los Axiomas no cambian.
+
+- **26 Talentos nuevos** (283 en total), la mayoría de Nivel 7 y 9: Pericia sin Igual, Esfuerzo Supremo, Maestro de su Oficio, Ni Muerto Todavía, Conocer lo Desconocido, Erudito Universal, Velo Mayor, Paso entre Lugares, Tomar el Control, Señor del Clima, Golpe que Parte el Mundo, Lluvia de Acero, Onda de Qi, Fantasma, Polímata, Telaraña, Puntería Precisa, Vigilante Eterno, Devolver el Aliento, Hijo de Cualquier Tierra, Sendero Secreto, Arquitecto del Lugar, Obra Maestra, Banda de Leales, Palabra de Mando y Respiro de Campaña.
+- **Tres retirados, con migración:** Maestría de Puntería y Tirador Preciso pasan a Puntería Precisa; Mente Arcana, a Disección Arcana. Si la ficha tenía dos que acaban en el mismo, queda uno con el Grado más alto.
+- **Textos del Compendio:** 106 Talentos al día; casi todos por la escritura del coste («Coste: 2 PA, 6 Ingenio»). Cambian de regla Armadura de Poder (Servomotores, requisito INT 10+ o DES 10+), La Pregunta Correcta, Disección Arcana y Cosecha de Almas, entre otros. Cada Senda sigue el orden del Compendio.
+- **«En una línea»:** el resumen de cada Talento se ve en el Asistente, el Gestor y la ficha, y entra en la búsqueda.
+- **Requisitos con Grado:** «Telepatía (Grado 3)» comprueba el Grado, no solo tener el Talento. También se entienden «cualquier atributo 15+», «Grado 3 en la habilidad elegida» e «Iniciado en Psiónica o Iniciado en Erudición».
+- **Trucos insignia:** el Gestor marca «Insignia de <Fuente>»; es uno de los 2 Trucos de la Iniciación.
+- **Vocación Pistolero Errante:** Puntería Precisa, Escuela de Combate (Arquería) y Movimiento Táctico.
 
 ## Novedades v90.0 — Manuales Official del 06-12-2026
 

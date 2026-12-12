@@ -608,13 +608,14 @@
           if (!app._parseTalentReq(t.req).met) return;
           // Se busca en nombre, leyenda y Grados, como el Gestor de Talentos.
           if (q.length) {
-            const heno = norm(t.name + ' ' + (t.desc || '') + ' ' +
+            const heno = norm(t.name + ' ' + (t.linea || '') + ' ' + (t.desc || '') + ' ' +
               (t.grades || []).map(g => g.d).join(' '));
             if (!q.every(w => heno.includes(w))) return;
           }
           n++;
           const on = S.talentos.some(x => x.name === t.name);
-          host.appendChild(tarjeta(t.name, on ? '✓ elegido' : c, t.desc || '',
+          // «En una línea» del Compendio: dice qué hace; la leyenda, solo si falta.
+          host.appendChild(tarjeta(t.name, on ? '✓ elegido' : c, t.linea || t.desc || '',
             t.grades?.[0] ? 'G1: ' + t.grades[0].d.split('\n')[0] : '', on, () => {
               if (on) S.talentos = S.talentos.filter(x => x.name !== t.name);
               else if (talentoIncluido(t.name) || S.talentos.filter(x => !talentoIncluido(x.name)).length < 3)

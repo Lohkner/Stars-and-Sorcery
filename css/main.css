@@ -2376,6 +2376,11 @@ body.port-border-none .port-card-edit{
   letter-spacing:.06em;text-transform:uppercase;
   color:var(--gold);opacity:.85;
 }
+/* «En una línea»: el resumen del Compendio, más claro que la leyenda. */
+.tc .tc-linea,.tc-linea{
+  display:block;margin:2px 0 6px;
+  color:var(--text);font-style:normal;line-height:1.4;
+}
 /* Notas del talento entero: no son un Grado, así que no se pintan como
    uno — sin fondo de bloque y en cursiva, para que no se confundan. */
 .js-grade-block.tc-nota{
