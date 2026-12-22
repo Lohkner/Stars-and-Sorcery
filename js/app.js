@@ -1410,13 +1410,15 @@ const app = {
     const s = document.getElementById(id);
     if (!s) return;
     s.innerHTML = '<option value="" disabled selected>— Seleccionar —</option>';
-    // Las Vocaciones (regla opcional del Manual v1) van en su propio grupo.
+    // Las Vocaciones se retiraron en el Manual v5: no se ofrecen, pero la
+    // opción existe para que una ficha que ya tenga una la conserve.
     let grupo = null;
     for (const k in data) {
       const o = document.createElement('option');
       o.value = k; o.textContent = String(data[k].name || k);
       if (data[k].vocacion) {
-        if (!grupo) { grupo = document.createElement('optgroup'); grupo.label = 'Vocaciones (regla opcional)'; }
+        if (!grupo) { grupo = document.createElement('optgroup'); grupo.label = 'Vocaciones (retiradas)'; grupo.hidden = true; }
+        o.hidden = true; o.disabled = true;
         grupo.appendChild(o);
       } else s.appendChild(o);
     }
@@ -3600,9 +3602,10 @@ const app = {
     if (chk.checked) {
       const count = talentosQueCuentan();
       // El tope sale del nivel (TALENT_SLOTS, v57.16): antes era un 3 fijo.
-      // El Dominio y la Gracia vienen con su Iniciación y no ocupan espacio.
+      // El Dominio, la Gracia y el primer Don vienen con su Iniciación.
       const max = this._talentMax();
-      if (count >= max && !talentoIncluido(name)) {
+      const tras = talentosOcupados([...document.querySelectorAll('input[name="chk_talents_hidden"]')].map(h => h.value).concat(name));
+      if (tras > max && tras > count) {
         this.toast(`Al Nivel ${this._nivel()} puedes elegir ${max} talentos.`, 'err');
         chk.checked = false; return;
       }

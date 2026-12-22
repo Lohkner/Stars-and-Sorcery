@@ -1,4 +1,25 @@
-# S&S Companion — v91.0
+# S&S Companion — v93.0
+
+## Novedades v93.0 — Catálogo de Axiomas v5 (21-12-2026)
+
+`CACHE_VERSION` sube a `ss-companion-v170` y `RULES_DATA_VERSION` a `v1-official-d22`. Manual, Compendio, Guía y Monstruos no cambian.
+
+- **27 Axiomas nuevos:** 24 de Erudición (Orbe Elemental, Doble de Agua, Tornado, Meteoro, Mundo Escrito…) y 3 de Naturaleza (Tentáculos de Tierra, Tormenta Eléctrica, Erupción Volcánica).
+- **16 Axiomas que Erudición comparte ahora** con Psiónica, Naturaleza o Divinidad (Abanico de Colores, Silueta Borrosa, Visión Verdadera, Muro Prismático…). Salen también con el filtro «Mi Fuente».
+- **5 Trucos más en la lista de Erudición:** Lengua de Fuego, Tañido Fúnebre, Fogonazo, Ola de Fuerza y Espejismo Menor.
+
+
+## Novedades v92.0 — Manuales Official del 21-12-2026 (Manual v5, Compendio v9, Catálogo v2)
+
+`CACHE_VERSION` sube a `ss-companion-v169` y `RULES_DATA_VERSION` a `v1-official-d21`. Los Axiomas no cambian.
+
+- **Paquetes de concepto (Manual, Cap. 14):** 33 paquetes de tres Talentos de Nivel 1 en el paso de Talentos del Asistente, los de tu Arquetipo primero. Los que tus atributos no permiten salen apagados. Al elegir uno se marcan sus Talentos y se pueden cambiar.
+- **Vocaciones retiradas:** el Manual ya no las trae. No se ofrecen, pero las fichas que tienen una la conservan.
+- **Pacto:** Iniciado en Pacto incluye un Don gratis (La Hoja, El Grimorio o La Cadena del Pacto); el segundo cuesta un Talento. Entran La Cadena del Pacto, El Grimorio del Pacto y Contrato. El Tomo del Pacto pasa a El Grimorio del Pacto en las fichas guardadas.
+- **Dominio, Gracia y Don:** el Asistente los pide con un desplegable al elegir la Iniciación, y el personaje aleatorio los trae siempre.
+- **Asistente:** avisa si un Talento elegido deja de cumplir su requisito.
+- **Arreglo:** «Dominio de Técnica» (Herencia) se contaba como Dominio de Divinidad y no ocupaba espacio de Talento.
+- **Textos:** La Hoja del Pacto, Convergencia, Gracia de la Deuda Jurada, Maestría de Armas, Reflexión de Qi, Prisión Viviente y las Experiencias Furia de la Forja y Tradición Marcial.
 
 ## Novedades v91.0 — Manuales Official del 12-12-2026
 

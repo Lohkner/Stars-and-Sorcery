@@ -72,12 +72,26 @@ function trucoDeFuente(t, fuente) {
     Talento (Compendio, 8-10-2026): el Dominio de Divinidad y la Gracia de
     Juramento. */
 function talentoIncluido(nombre) {
-  return /^Dominio de |^Gracia (de|del) /.test(String(nombre || ''));
+  // «Dominio de Técnica» es un Talento de Herencia, no un Dominio de Divinidad.
+  return /^Dominio de (?!Técnica)|^Gracia (de|del) /.test(String(nombre || ''));
+}
+/** Segunda elección que trae cada Iniciación sin gastar otro Talento
+    (Manual v5, Paso 5). En Pacto solo es gratis el PRIMER Don. */
+const DONES_PACTO = ['La Hoja del Pacto', 'El Grimorio del Pacto', 'La Cadena del Pacto'];
+const SEGUNDA_ELECCION = {
+  'Iniciado en Divinidad': { nombre: 'Dominio',       es: n => /^Dominio de (?!Técnica)/.test(n) },
+  'Iniciado en Juramento': { nombre: 'Gracia',        es: n => /^Gracia (de|del) /.test(n) },
+  'Iniciado en Pacto':     { nombre: 'Don de Pacto',  es: n => DONES_PACTO.includes(n) },
+};
+/** Espacios de Talento que ocupa una lista de nombres. */
+function talentosOcupados(nombres) {
+  const n = nombres.filter(x => !talentoIncluido(x)).length;
+  const donGratis = nombres.includes('Iniciado en Pacto') && nombres.some(x => DONES_PACTO.includes(x));
+  return n - (donGratis ? 1 : 0);
 }
 /** Talentos elegidos en la ficha que sí ocupan espacio. */
 function talentosQueCuentan() {
-  return [...document.querySelectorAll('input[name="chk_talents_hidden"]')]
-    .filter(h => !talentoIncluido(h.value)).length;
+  return talentosOcupados([...document.querySelectorAll('input[name="chk_talents_hidden"]')].map(h => h.value));
 }
 /** Nombre del Grado de Maestría (Manual Cap.VI §1) */
 const SKILL_GRADE_NAMES = ['Novato','Entrenado','Hábil','Especialista','Maestro','Maestría Absoluta'];
@@ -243,6 +257,9 @@ const TALENT_ID_RENAMES = {
   maestria_de_punteria:        'punteria_precisa',
   tirador_preciso:             'punteria_precisa',
   mente_arcana:                'diseccion_arcana',
+
+  /* Compendio v9 (21-12-2026): el libro del Pacto cambia de nombre y reglas. */
+  el_tomo_del_pacto:           'el_grimorio_del_pacto',
 };
 
 /** Trucos renombrados en el Catálogo Official del 02-12-2026. La Afinidad

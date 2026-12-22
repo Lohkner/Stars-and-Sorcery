@@ -73,7 +73,7 @@
     arqSkills: [], bgSkills: [], talentos: [], nombre: '', cat: '', q: '',
     savCom: '', savPoco: '', guardAttr: 'DES',
     armas: [], opcArq: '', armaExtra: '', opcArq2: '', arma2: '', monedas: null,
-    armaQ: '', armaF: [],
+    armaQ: '', armaF: [], paquete: '',
     descUlt: '', arqUlt: '', bgUlt: '',
     alineamiento: '', retrato: '', pericia: '',
   });
@@ -509,49 +509,19 @@
       { etiqueta: 'tu Arquetipo', lista: S.arqSkills },
       { etiqueta: 'tu Linaje',    lista: skillsDelLinaje() },
     ];
-    let cabVoc = false;
     Object.entries(app.DB.backgrounds).forEach(([k, g]) => {
-      // Las Vocaciones (regla opcional) van al final, bajo su rótulo.
-      if (g.vocacion && !cabVoc) {
-        cabVoc = true;
-        b.appendChild(el('p', 'wiz-hint wiz-voc-cab',
-          'Vocaciones — regla opcional: sustituyen al Trasfondo y fijan tus tres Talentos iniciales y la Senda de cada Talento posterior.'));
-      }
+      if (g.retirada) return;                 // Vocaciones, fuera desde el Manual v5
       const ud = ((g.grant || []).find(x => /Ud\d/.test(x)) || '').match(/Ud\d+/);
       // En la propia tarjeta, las que ya tienes salen marcadas: así se ve de
       // un vistazo qué Trasfondo te repite habilidades y cuál te amplía.
       const lista = (g.skills || [])
         .map(n => fuentes.some(f => f.lista.includes(n)) ? '✓ ' + n : n).join(' · ');
-      b.appendChild(tarjeta(g.name, ud ? ud[0] : '', g.vocacion ? g.txt : (g.defecto || ''), lista, S.bg === k,
+      b.appendChild(tarjeta(g.name, ud ? ud[0] : '', g.defecto || '', lista, S.bg === k,
         () => alternar('bg', k, () => {
           S.bgSkills = [];
-          // Una Vocación trae sus tres Talentos; al dejarla se quitan.
-          const v = app.DB.backgrounds[k]?.vocacion;
-          if (v) {
-            S.talentos = [];
-            v.talentos.forEach(nm => {
-              const t = Object.values(app.DB.talents).flat().find(x => x.name === nm);
-              if (t) S.talentos.push({ name: t.name, id: t.id || '', desc: t.desc || '' });
-            });
-          } else if (S.deVocacion) S.talentos = [];
-          S.deVocacion = !!v;
         })));
       if (S.bg !== k) return;
       const sub = el('div', 'wiz-sub wiz-inline');
-      if (g.vocacion) {
-        const v = g.vocacion;
-        const ficha = el('dl', 'wiz-voc');
-        [['Requisitos', v.req + (v.fuente ? ' · Fuente: ' + v.fuente : '')],
-         ['Talentos de Nivel 1', v.talentos.join(' · ')],
-         ['Sendas a Niveles 3 · 5 · 7 · 9', v.sendas.join(' → ')],
-         ['Vínculo', (g.grant || [])[0]],
-         ['Kit', (g.grant || [])[1]],
-         ['Defecto', g.defecto]].forEach(([r, t]) => {
-          ficha.appendChild(el('dt', '', r));
-          ficha.appendChild(el('dd', '', t));
-        });
-        sub.appendChild(ficha);
-      }
       sub.appendChild(el('span', 'wiz-lbl',
         `Habilidades del Trasfondo — elige 2 (${S.bgSkills.length} elegidas)`));
       listaHabilidades(sub, g.skills, S.bgSkills, 2, fuentes, (n, on) => {
@@ -599,6 +569,7 @@
     const host = document.getElementById('wiz_tal_list');
     if (!host) return;
     host.textContent = '';
+    pintarSegundas();
     const q = norm(S.q).split(/\s+/).filter(Boolean);
     let n = 0;
     conContexto(() => {
@@ -618,7 +589,7 @@
           host.appendChild(tarjeta(t.name, on ? '✓ elegido' : c, t.linea || t.desc || '',
             t.grades?.[0] ? 'G1: ' + t.grades[0].d.split('\n')[0] : '', on, () => {
               if (on) S.talentos = S.talentos.filter(x => x.name !== t.name);
-              else if (talentoIncluido(t.name) || S.talentos.filter(x => !talentoIncluido(x.name)).length < 3)
+              else if (talentosOcupados(S.talentos.map(x => x.name).concat(t.name)) <= 3)
                 S.talentos.push({ name: t.name, id: t.id || '', desc: t.desc || '' });
               pintarListaTalentos();   // solo la lista: no se mueve el scroll
               pie();
@@ -632,9 +603,97 @@
           : 'Ninguno disponible con estos atributos en esta Senda.'));
   }
 
+  const talentoPorNombre = nm => {
+    const t = Object.values(app.DB.talents).flat().find(x => x.name === nm);
+    return t ? { name: t.name, id: t.id || '', desc: t.desc || '' } : null;
+  };
+
+  /** Lo que una Iniciación trae sin gastar otro Talento: Dominio, Gracia o
+      el primer Don. Un desplegable por cada Iniciación elegida. */
+  function pintarSegundas() {
+    const host = document.getElementById('wiz_tal_seg');
+    if (!host) return;
+    host.textContent = '';
+    Object.entries(SEGUNDA_ELECCION).forEach(([ini, e]) => {
+      if (!S.talentos.some(t => t.name === ini)) return;
+      const actual = S.talentos.find(t => e.es(t.name));
+      host.appendChild(el('span', 'wiz-lbl', `${e.nombre} — incluido en ${ini}`));
+      const s = el('select');
+      s.setAttribute('aria-label', e.nombre);
+      s.appendChild(new Option('— Elige —', ''));
+      Object.values(app.DB.talents).flat().filter(t => e.es(t.name))
+        .forEach(t => s.appendChild(new Option(t.name, t.name)));
+      s.value = actual ? actual.name : '';
+      s.onchange = () => {
+        // Solo cambia el que se ve aquí: un segundo Don pagado se queda.
+        const resto = S.talentos.filter(t => t !== actual && t.name !== s.value);
+        const t = s.value && talentoPorNombre(s.value);
+        S.talentos = t ? resto.concat(t) : resto;
+        pintarListaTalentos(); pie();
+      };
+      host.appendChild(s);
+      const txt = actual && Object.values(app.DB.talents).flat().find(t => t.name === actual.name);
+      if (txt && (txt.linea || txt.desc)) host.appendChild(el('p', 'wiz-hint', txt.linea || txt.desc));
+    });
+  }
+
+  /** Paquetes de concepto (Manual v5, Cap. 14): tres Talentos de Nivel 1 de
+      golpe. Los del Arquetipo elegido, primero; los que tus atributos no
+      permiten salen apagados con lo que piden. */
+  function pintarPaquetes(b) {
+    const P = app.DB.paquetes || {};
+    if (!Object.keys(P).length) return;
+    const conTalentos = p => p.talentos.concat(p.don || []).map(talentoPorNombre).filter(Boolean);
+    const cumple = p => {
+      const previos = S.talentos;
+      S.talentos = conTalentos(p);
+      try {
+        return p.talentos.every(nm => {
+          const t = Object.values(app.DB.talents).flat().find(x => x.name === nm);
+          return t && requisitosOk(t.req);
+        });
+      } finally { S.talentos = previos; }
+    };
+    b.appendChild(el('span', 'wiz-lbl', 'Paquete de concepto (opcional)'));
+    const s = el('select');
+    s.id = 'wiz_paquete';
+    s.setAttribute('aria-label', 'Paquete de concepto');
+    s.appendChild(new Option('Elegir los Talentos uno a uno', ''));
+    const arqs = [...new Set(Object.values(P).map(p => p.arq))]
+      .sort((x, y) => (y === S.arq) - (x === S.arq));
+    arqs.forEach(a => {
+      const g = document.createElement('optgroup');
+      g.label = (app.DB.archetypes[a]?.name || a) + (a === S.arq ? ' · tu Arquetipo' : '');
+      Object.entries(P).filter(([, p]) => p.arq === a).forEach(([k, p]) => {
+        const o = new Option(`${p.name} · ${p.req}`, k);
+        o.disabled = !cumple(p);
+        g.appendChild(o);
+      });
+      s.appendChild(g);
+    });
+    s.value = S.paquete;
+    s.onchange = () => {
+      S.paquete = s.value;
+      if (P[S.paquete]) { S.talentos = conTalentos(P[S.paquete]); S.q = ''; S.cat = ''; }
+      pintar();
+    };
+    b.appendChild(s);
+    const p = P[S.paquete];
+    if (p) {
+      const f = el('dl', 'wiz-voc');
+      [['Qué hace', p.txt], ['Talentos', p.detalle],
+       ['Puedes', 'Cambiar uno de los tres por otro Talento de Nivel 1 cuyo requisito cumplas.']]
+        .forEach(([r, t]) => { f.appendChild(el('dt', '', r)); f.appendChild(el('dd', '', t)); });
+      b.appendChild(f);
+    }
+  }
+
   function pasoTalentos(b) {
     b.appendChild(el('p', 'wiz-hint',
       'Elige 3. Solo salen los que puedes tomar ahora, con tus atributos y a Nivel 1.'));
+    pintarPaquetes(b);
+    const seg = el('div'); seg.id = 'wiz_tal_seg';
+    b.appendChild(seg);
 
     const busca = el('input');
     busca.type = 'search'; busca.placeholder = 'Buscar por nombre o efecto…';
@@ -1064,7 +1123,14 @@
         if (!S.bg) return 'Elige un Trasfondo';
         return S.bgSkills.length === 2 ? '' : `Elige ${2 - S.bgSkills.length} habilidad(es) más`;
       case 4:
-        { const n = S.talentos.filter(t => !talentoIncluido(t.name)).length;
+        { const nom = S.talentos.map(t => t.name), n = talentosOcupados(nom);
+          for (const [ini, e] of Object.entries(SEGUNDA_ELECCION))
+            if (nom.includes(ini) && !nom.some(e.es)) return 'Elige tu ' + e.nombre;
+          // Quitar una Iniciación o cambiar atributos puede dejar otro colgado.
+          const todos = Object.values(app.DB.talents).flat();
+          const mal = nom.find(x => { const t = todos.find(y => y.name === x); return t && !requisitosOk(t.req); });
+          if (mal) return `Ya no cumples el requisito de ${mal}`;
+          if (n > 3) return `Te sobra(n) ${n - 3} Talento(s)`;
           return n === 3 ? '' : `Elige ${3 - n} Talento(s) más`; }
       case 5:
         if (!S.savCom)  return 'Elige tu Salvación Común';
@@ -1389,7 +1455,7 @@
 
     // 6 · Habilidades
     S.arqSkills = barajar(a.skills || []).slice(0, a.skills_count || 2);
-    S.bg = azar(Object.keys(app.DB.backgrounds).filter(k => !app.DB.backgrounds[k].vocacion)); S.bgUlt = S.bg;
+    S.bg = azar(Object.keys(app.DB.backgrounds).filter(k => !app.DB.backgrounds[k].retirada)); S.bgUlt = S.bg;
     S.bgSkills = barajar(app.DB.backgrounds[S.bg].skills || []).slice(0, 2);
 
     // 7 · Talentos: uno a uno y RE-EVALUANDO, porque tomar una Iniciación abre
@@ -1397,17 +1463,23 @@
     //     con requisitos sin cumplir.
     S.talentos = [];
     // Tres que ocupen espacio: el Dominio y la Gracia vienen aparte.
-    for (let i = 0; i < 12 && S.talentos.filter(t => !talentoIncluido(t.name)).length < 3; i++) {
+    const ocupados = () => talentosOcupados(S.talentos.map(t => t.name));
+    for (let i = 0; i < 12 && ocupados() < 3; i++) {
       const posibles = [];
       conContexto(() => {
         Object.values(app.DB.talents).forEach(arr => arr.forEach(t => {
-          if (S.talentos.some(x => x.name === t.name)) return;
+          if (talentoIncluido(t.name) || S.talentos.some(x => x.name === t.name)) return;
           if (app._parseTalentReq(t.req).met) posibles.push(t);
         }));
       });
       if (!posibles.length) break;
       const t = azar(posibles);
       S.talentos.push({ name: t.name, id: t.id || '', desc: t.desc || '' });
+      // Con la Iniciación llega su Dominio, su Gracia o su primer Don.
+      const e = SEGUNDA_ELECCION[t.name];
+      if (e && !S.talentos.some(x => e.es(x.name))) {
+        S.talentos.push(talentoPorNombre(azar(Object.values(app.DB.talents).flat().filter(x => e.es(x.name))).name));
+      }
     }
 
     // 8 · Salvaciones y Guardia. La Guardia no se sortea: se toma el mejor de
