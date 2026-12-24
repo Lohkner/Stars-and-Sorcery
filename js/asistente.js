@@ -1278,7 +1278,7 @@
     // «Con su munición si es a distancia: un carcaj de 20 flechas o virotes,
     // 5 cargadores o, con una ametralladora, 5 cajas de cinta».
     if (hayEquipo) {
-      const notas = S.armas.map(k => app.DB.weapons[k]?.notes || '').join(' ');
+      const notas = S.armas.map(k => app.DB.weapons[k]).filter(w => w?.type === 'ranged').map(w => w.notes || '').join(' ');
       if (/carcaj/i.test(notas)) meter('misc', 'carcaj');
       if (/cargador/i.test(notas)) meter('misc', 'cargador');
       if (/caja de cinta/i.test(notas)) meter('misc', 'caja_cinta');

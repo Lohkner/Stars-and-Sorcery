@@ -3134,6 +3134,21 @@ const app = {
         if (!met) { out.met = false; out.unmet.push(`${at.join('/')} ${need}+`); }
         return;
       }
+      // «el atributo de tu Fuente 13+, o CON 13+ sin Fuente» (Presencia
+      // Espiritual): con Fuente cuenta el suyo (si tienes varias, cualquiera);
+      // sin ninguna, CON.
+      const conSin = part.match(/^el atributo de tu Fuente\s*(\d+)\+?,?\s*o\s+(FUE|DES|CON|INT|SAB|CAR)\s*(\d+)\+?\s+sin Fuente/i);
+      if (conSin) {
+        const FA = { erudicion: ['INT'], psionica: ['INT', 'SAB'], divinidad: ['SAB', 'CAR'],
+          naturaleza: ['SAB'], pacto: ['CAR'], herencia: ['CAR'], juramento: ['CAR'] };
+        const at = [...new Set([...this._fuentesIniciadas()].flatMap(f => FA[f] || []))];
+        const lista = at.length ? at : [conSin[2].toUpperCase()];
+        const need = parseInt(at.length ? conSin[1] : conSin[3], 10);
+        const met = Math.max(...lista.map(a => stats[a] || 0)) >= need;
+        out.atoms.push({ kind:'attr', raw: part, met });
+        if (!met) { out.met = false; out.unmet.push(`${lista.join('/')} ${need}+`); }
+        return;
+      }
       // «el atributo de tu Fuente 13+»: cuenta el de la Fuente elegida.
       const deFuente = part.match(/atributo de tu Fuente\s*(\d+)/i);
       if (deFuente) {
@@ -3194,8 +3209,10 @@ const app = {
         const resto = (m ? m[1] : (part.match(/\(([^)]+)\)/) || [,''])[1]).trim();
         let met, miss;
         if (!resto || /cualquier|tu Fuente|una Fuente/i.test(resto)) {
-          met = iniciadas.size > 0;
-          miss = 'Iniciado en cualquier Fuente (un Talento de Iniciación o la Afinidad de tu Linaje)';
+          // «Iniciado en cualquier Fuente o Furia Primal»: también vale el Talento.
+          const alt = (resto.match(/^cualquier Fuente\s+o\s+(.+)$/i) || [])[1];
+          met = iniciadas.size > 0 || (!!alt && haveNames.has(alt.trim().toLowerCase()));
+          miss = 'Iniciado en cualquier Fuente (un Talento de Iniciación o la Afinidad de tu Linaje)' + (alt ? ' o ' + alt.trim() : '');
         } else {
           // «Iniciado en Juramento o en Divinidad»: basta una de las dos.
           const pedidas = resto.split(/\s+o\s+|\s*[\/,]\s*/i)

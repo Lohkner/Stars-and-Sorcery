@@ -1,4 +1,15 @@
-# S&S Companion — v93.0
+# S&S Companion — v94.0
+
+## Novedades v94.0 — Manuales Official del 24-12-2026 (Manual v10, Compendio v18, Catálogo v9)
+
+`CACHE_VERSION` sube a `ss-companion-v171` y `RULES_DATA_VERSION` a `v1-official-d24`.
+
+- **Talento nuevo:** Presencia Espiritual. Su requisito distingue si tienes Fuente (atributo de tu Fuente 13+) o no (CON 13+ y Furia Primal).
+- **Axioma nuevo:** Marea Negra (Nivel 1, Erudición y Pacto), que se paga con 4 PV.
+- **Equipo nuevo:** Sable pistola y Gafas de visión nocturna.
+- **Paquete de concepto nuevo:** Demonio de la Batalla (Audaz, CON 13+). Son 34.
+- **Reglas que cambian:** la CD de granadas y dron explosivo suma ½ Nivel; la Postura de Combate Agresiva da +3 al daño y la Defensiva −3, en vez de ±1d6; en Ataques Salvajes no cuenta un dado maximizado por un Crítico; quien está latente con Palidez vuelve con 1 PV si le devuelven Flesh; Camino de las Sombras admite SAB.
+- **Axiomas al día:** «MOD de Fuente» en lugar de un atributo fijo, y rituales más largos (Escritura Secreta 30 min, Clon y Suelo Sagrado 8 h).
 
 ## Novedades v93.0 — Catálogo de Axiomas v5 (21-12-2026)
 
