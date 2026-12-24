@@ -573,13 +573,16 @@ const app = {
       const ctx = c.getContext('2d');
       const img = ctx.createImageData(160, 160);
       const d = img.data;
+      // El tono sale del tema (v96): --dim-rgb.
+      const t = getComputedStyle(document.documentElement).getPropertyValue('--dim-rgb').split(',').map(Number);
+      const [R, G, B] = t.length === 3 && t.every(n => n >= 0) ? t : [169, 157, 179];
       for (let i = 0; i < d.length; i += 4) {
-        // Ruido púrpura claro, muy ligero: luminancia suave sobre lavanda,
+        // Ruido claro, muy ligero: luminancia suave sobre el tono del tema,
         // alpha media ~2% (presencia apenas perceptible, sin destellos)
         const v = 0.8 + Math.random() * 0.4;
-        d[i]   = Math.min(255, 178 * v) | 0;
-        d[i+1] = Math.min(255, 158 * v) | 0;
-        d[i+2] = Math.min(255, 214 * v) | 0;
+        d[i]   = Math.min(255, R * v) | 0;
+        d[i+1] = Math.min(255, G * v) | 0;
+        d[i+2] = Math.min(255, B * v) | 0;
         d[i+3] = (Math.random() * 0.045 * 255) | 0;
       }
       ctx.putImageData(img, 0, 0);
@@ -6392,9 +6395,11 @@ const app = {
   /** Temas vigentes. «Sangre» y «Pergamino» se retiraron: quien los tuviera
       guardados vuelve al predeterminado en vez de quedarse sin tema, que
       dejaba la app con los tokens del :root y los botones sin marcar. */
-  TEMAS: ['deco', 'void', 'arcane'],
+  TEMAS: ['deco', 'cripta', 'arcane'],
 
   setTheme(id) {
+    // «Vacío» pasó a ser «Cripta» en v96: quien lo tuviera entra en ella.
+    if (id === 'void') id = 'cripta';
     const tid = this.TEMAS.includes(id) ? id : 'deco';
     document.documentElement.setAttribute('data-theme', tid);
     this._theme = tid;
@@ -6406,6 +6411,7 @@ const app = {
     const meta = document.querySelector('meta[name="theme-color"]');
     const fondo = getComputedStyle(document.documentElement).getPropertyValue('--void').trim();
     if (meta && fondo) meta.setAttribute('content', fondo);
+    this._initGrainTexture();
   },
 
   /** Estilo de letra: un pack coherente de títulos, texto, cifras y

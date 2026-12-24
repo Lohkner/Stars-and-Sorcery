@@ -1,4 +1,13 @@
-# S&S Companion — v95.1
+# S&S Companion — v96.0
+
+## Novedades v96.0 — Temas renovados
+
+`CACHE_VERSION` sube a `ss-companion-v174`. Las reglas no cambian.
+
+- **Cripta sustituye a Vacío**: es el tema principal de S&S Director (piedra fría, hueso y verdín). Quien tuviera Vacío pasa a Cripta solo.
+- **Art Déco**: mismo oro y amatista, con texto marfil en vez de lila y acentos menos chillones.
+- **Arcano**: índigo menos saturado, metal de plata violeta y gema de hielo.
+- **Cada tema trae su gema y su emblema** (`--joya-img`, `--joya-rgb`, `--emblema-img`), y las medallas de habilidad usan el metal del tema. Se retiraron colores escritos a mano que no seguían al tema.
 
 ## Novedades v95.1 — Tarjetas del Asistente
 

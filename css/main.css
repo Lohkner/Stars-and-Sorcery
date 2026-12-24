@@ -31,15 +31,15 @@
   --deep:   #0a0810;
   --surface:#100e18;
   --raised: #181422;
-  --panel:  #20192e;
-  --rim:    #2e2540;
-  --border: #3d3254;
+  --panel:  #211b2d;
+  --rim:    #2f273d;
+  --border: #403650;
 
   /* Text scale */
-  --muted:  #8c7ea1;
-  --dim:    #9e8db6;
-  --text:   #cfc0e4;
-  --bright: #ece4f8;
+  --muted:  #94889f;
+  --dim:    #a99db3;
+  --text:   #d9cfd6;
+  --bright: #f3ecdf;
 
   /* Accent colours */
   --gold:   #c9aa6f;
@@ -52,25 +52,26 @@
      texto no aplica porque encima va blanco. */
   --blood:  #e07a88;
   --blood-fill:#d45363;
-  --ember:  #e2643a;
-  --ice:    #3d8fc2;
-  --sage:   #3fa06c;
+  --ember:  #df7044;
+  --ice:    #5a9cc6;
+  --sage:   #58a67f;
 
   /* Tríos RGB para rgba(var(--x-rgb), alfa): halos, tintes y filetes.
      Cada tema los redefine; antes iban escritos a mano en oro y morado
-     por todo el archivo y Vacío y Arcano los heredaban (v60). */
+     por todo el archivo y Cripta y Arcano los heredaban (v60). */
   --void-rgb: 5,4,10;
+  --dim-rgb: 169,157,179;
   --deep-rgb: 10,8,16;
   --surface-rgb: 16,14,24;
   --raised-rgb: 24,20,34;
-  --border-rgb: 61,50,84;
-  --gold-rgb: 200,169,110;
+  --border-rgb: 64,54,80;
+  --gold-rgb: 201,170,111;
   --goldb-rgb: 224,194,126;
   --danger-rgb: 168,42,58;
   --crimson-rgb: 110,21,37;
-  --ember-rgb: 226,100,58;
-  --ice-rgb: 61,143,194;
-  --sage-rgb: 63,160,108;
+  --ember-rgb: 223,112,68;
+  --ice-rgb: 90,156,198;
+  --sage-rgb: 88,166,127;
   /* Metal de medallas, marcos y sellos: pulido (1-4), suave (s) y
      brillante (b), con su tinta y su fondo. */
   --metal-1:#e8cd90; --metal-2:#c9a96f; --metal-3:#8a6b35; --metal-4:#e0c27e;
@@ -260,13 +261,13 @@ body{
 }
 .loader-sub{
   font-family:var(--fd);font-size:var(--fs-2xs);
-  color:rgba(138,122,158,.55);
+  color:rgba(var(--dim-rgb),.6);
   letter-spacing:.6em;text-transform:uppercase;
   animation:lReveal .5s cubic-bezier(.16,.72,.34,1) .5s both;
 }
 .loader-status{
   font-family:var(--fm);font-size:var(--fs-2xs);
-  color:rgba(122,106,146,.4);letter-spacing:.18em;text-transform:uppercase;
+  color:rgba(var(--dim-rgb),.45);letter-spacing:.18em;text-transform:uppercase;
   margin-top:4px;
   animation:lReveal .5s cubic-bezier(.16,.72,.34,1) .6s both, lStatusBlink 2s ease-in-out 1s infinite;
 }
@@ -366,7 +367,7 @@ body{
   font-weight:600;cursor:pointer;border-radius:var(--r);
   display:flex;align-items:center;justify-content:center;gap:7px;
   min-height:54px;padding:0 12px;
-  background:linear-gradient(135deg,rgba(var(--surface-rgb),.8) 0%,rgba(22,18,32,.85) 100%);
+  background:linear-gradient(135deg,rgba(var(--surface-rgb),.8) 0%,rgba(var(--raised-rgb),.85) 100%);
   border:1px solid var(--edge-strong);color:var(--dim);
   box-shadow:0 2px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.03);
   backdrop-filter:blur(12px);
@@ -378,7 +379,7 @@ body{
 
 /* ── Roster container ── */
 .home-roster-wrap{
-  background:linear-gradient(180deg,rgba(7,5,12,.7) 0%,rgba(var(--void-rgb),.75) 100%);
+  background:linear-gradient(180deg,rgba(var(--void-rgb),.7) 0%,rgba(var(--void-rgb),.75) 100%);
   border:1px solid var(--edge);
   border-radius:var(--rl);overflow:hidden;
   
@@ -783,7 +784,7 @@ input[type=number]::-webkit-inner-spin-button,
 input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none}
 input:focus,select:focus,textarea:focus{
   outline:none;border-color:var(--gold);
-  background:rgba(8,6,14,.95);
+  background:rgba(var(--deep-rgb),.95);
   box-shadow:0 0 0 3px rgba(var(--gold-rgb),.12),inset 0 1px 3px rgba(0,0,0,.4);
 }
 input::placeholder,textarea::placeholder{color:var(--muted);font-style:italic;opacity:.6}
@@ -991,12 +992,12 @@ input[type=radio]:checked::after{transform:scale(1)}
 /* Ancho elástico con suelo de 30: «DMG» pedía 32 px dentro de una caja
    fija de 30 con borde, así que el texto cruzaba la insignia. */
 .abtn-icon{min-width:30px;padding:0 3px;height:30px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:var(--fs-md);font-family:var(--fd);font-weight:700}
-.abtn-a .abtn-icon{background:rgba(var(--danger-rgb),.2);border:1px solid rgba(var(--danger-rgb),.35);color:#d06070}
+.abtn-a .abtn-icon{background:rgba(var(--danger-rgb),.2);border:1px solid rgba(var(--danger-rgb),.35);color:var(--blood)}
 .abtn-d .abtn-icon{background:rgba(var(--gold-rgb),.12);border:1px solid rgba(var(--gold-rgb),.22);color:var(--gold)}
 .abtn-text{display:flex;flex-direction:column;gap:1px;min-width:38px}
 .asub{font-family:var(--fd);font-size:var(--fs-2xs);text-transform:uppercase;letter-spacing:.12em;color:var(--muted);line-height:1}
 .aval{font-family:var(--fm);font-size:var(--fs-2xl);font-weight:700;line-height:1;margin-top:2px}
-.abtn-a .aval{color:#d06070}
+.abtn-a .aval{color:var(--blood)}
 .abtn-d .aval{color:var(--goldb)}
 
 /* COMBAT CARDS */
@@ -1122,8 +1123,8 @@ input[type=radio]:checked::after{transform:scale(1)}
   display:flex;align-items:center;justify-content:center;
   box-shadow:0 4px 16px rgba(0,0,0,.5);transition:transform .12s,border-color .15s,color .15s}
 .adv-fab-main:active{transform:scale(.9)}
-.adv-fab[data-state="1"] .adv-fab-main{color:var(--sage);border-color:rgba(122,158,110,.6)}
-.adv-fab[data-state="-1"] .adv-fab-main{color:#d06070;border-color:rgba(var(--danger-rgb),.6)}
+.adv-fab[data-state="1"] .adv-fab-main{color:var(--sage);border-color:rgba(var(--sage-rgb),.6)}
+.adv-fab[data-state="-1"] .adv-fab-main{color:var(--blood);border-color:rgba(var(--danger-rgb),.6)}
 /* En Normal —el estado del 95 % del tiempo— el flotante se hace discreto:
    encoge y se apaga, para dejar de competir con el contenido que tiene
    debajo. Al tocarlo o desplegarlo recupera su tamaño, así que sigue
@@ -1168,9 +1169,9 @@ input[type=radio]:checked::after{transform:scale(1)}
   display:flex;align-items:center;justify-content:center;
   box-shadow:0 3px 12px rgba(0,0,0,.45);transition:border-color .12s,color .12s,background .12s,transform .1s}
 .adv-opt:active{transform:scale(.88)}
-.adv-opt.active.adv-adv{border-color:var(--sage);color:var(--sage);background:rgba(122,158,110,.16)}
+.adv-opt.active.adv-adv{border-color:var(--sage);color:var(--sage);background:rgba(var(--sage-rgb),.16)}
 .adv-opt.active.adv-norm{border-color:var(--gold);color:var(--gold);background:rgba(var(--gold-rgb),.16)}
-.adv-opt.active.adv-dis{border-color:var(--blood);color:#d06070;background:rgba(var(--crimson-rgb),.22)}
+.adv-opt.active.adv-dis{border-color:var(--blood);color:var(--blood);background:rgba(var(--crimson-rgb),.22)}
 
 /* SAVES */
 .saves-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:6px;border-top:1px solid var(--rim);padding-top:6px}
@@ -1291,7 +1292,7 @@ input[type=radio]:checked::after{transform:scale(1)}
   box-shadow:0 0 6px rgba(var(--gold-rgb),.6);
 }
 .tbadge{
-  font-family:var(--fm);font-size:var(--fs-sm);color:#5aa8d8;
+  font-family:var(--fm);font-size:var(--fs-sm);color:var(--res-ing-ink);
   background:rgba(var(--ice-rgb),.1);border:1px solid rgba(var(--ice-rgb),.3);
   border-radius:2px;padding:3px 10px;
 }
@@ -1324,7 +1325,7 @@ input[type=radio]:checked::after{transform:scale(1)}
 
 @media(hover:hover){.pc:hover{border-color:rgba(var(--ice-rgb),.35)}}
 .pch{display:flex;justify-content:space-between;align-items:center;padding:9px 13px}
-.pcn{font-family:var(--fd);font-size:var(--fs-lg);color:#5aa8d8;font-weight:600;letter-spacing:.04em}
+.pcn{font-family:var(--fd);font-size:var(--fs-lg);color:var(--res-ing-ink);font-weight:600;letter-spacing:.04em}
 .pcb{padding:0 13px 10px;font-size:var(--fs-lg);color:var(--dim);line-height:1.5;display:none;border-top:1px solid var(--edge-soft)}
 .pc.open .pcb{display:block}
 
@@ -1333,7 +1334,7 @@ input[type=radio]:checked::after{transform:scale(1)}
   border:1px solid var(--edge-soft);
   border-left:2px solid var(--edge);
   border-radius:var(--r);padding:7px 11px;
-  font-size:var(--fs-md);color:rgba(158,141,182,.6);font-style:italic;
+  font-size:var(--fs-md);color:var(--dim);font-style:italic;
   line-height:1.65;margin-top:6px;
 }
 .infobox:not(:empty){border-left-color:var(--edge-gold);background:rgba(var(--gold-rgb),.02)}
@@ -1382,7 +1383,7 @@ input[type=radio]:checked::after{transform:scale(1)}
 .btn-gold:active{transform:scale(.92);box-shadow:none}
 .bcnf{
   width:100%;
-  background:linear-gradient(135deg,rgba(var(--sage-rgb),.15),rgba(40,110,75,.1));
+  background:linear-gradient(135deg,rgba(var(--sage-rgb),.15),rgba(var(--sage-rgb),.08));
   border:1px solid rgba(var(--sage-rgb),.4);
   color:var(--sage);font-size:var(--fs-md);letter-spacing:.14em;
   padding:13px;cursor:pointer;border-radius:var(--r);margin-top:14px;
@@ -1429,7 +1430,7 @@ input[type=radio]:checked::after{transform:scale(1)}
 .bmini.bl{background:rgba(var(--ice-rgb),.08);border-color:rgba(var(--ice-rgb),.35);color:var(--ice)}
 
 @media(hover:hover){.bmini.bl:hover{background:rgba(var(--ice-rgb),.18);border-color:var(--ice);color:#fff}}
-.bmini.br{background:rgba(var(--danger-rgb),.08);border-color:rgba(var(--danger-rgb),.35);color:#c06070}
+.bmini.br{background:rgba(var(--danger-rgb),.08);border-color:rgba(var(--danger-rgb),.35);color:var(--blood)}
 
 @media(hover:hover){.bmini.br:hover{background:rgba(var(--danger-rgb),.18);border-color:var(--blood);color:#fff}}
 .bmini.bg{background:rgba(var(--sage-rgb),.08);border-color:rgba(var(--sage-rgb),.35);color:var(--sage)}
@@ -1559,7 +1560,7 @@ dialog.modal{
 }
 dialog.modal[open]{display:flex;animation:popIn .22s cubic-bezier(.16,.72,.34,1) forwards}
 #crop_modal{max-height:none}
-dialog::backdrop{background:rgba(3,2,8,.88);backdrop-filter:blur(18px) saturate(.7)}
+dialog::backdrop{background:rgba(var(--void-rgb),.88);backdrop-filter:blur(18px) saturate(.7)}
 @keyframes popIn{
   from{opacity:0;transform:scale(.95) translateY(14px)}
   to  {opacity:1;transform:scale(1)   translateY(0)}
@@ -1704,21 +1705,21 @@ details[open] > summary::before { content: '▾'; }
 .js-section-lbl   { font-family: var(--fd); font-size:var(--fs-xs); color: var(--muted); text-transform: uppercase; letter-spacing: .12em; margin-bottom: 5px; }
 .js-badge-gold    { font-family: var(--fm); font-size:var(--fs-md); color: var(--gold); background: rgba(var(--gold-rgb),.08); border: 1px solid rgba(var(--gold-rgb),.25); border-radius: 2px; padding: 2px 10px; }
 .js-tag-neutral   { font-family: var(--fm); font-size:var(--fs-md); background: var(--raised); border: 1px solid var(--border); border-radius: 2px; padding: 2px 8px; color: var(--text); }
-.js-grade-block   { font-family: var(--fm); font-size:var(--fs-sm); color: #e7a7ae; display: block; margin-top: 3px; padding: 3px 6px; background: rgba(var(--crimson-rgb),.18); border-radius: 2px; }
+.js-grade-block   { font-family: var(--fm); font-size:var(--fs-sm); color: var(--res-pv-ink); display: block; margin-top: 3px; padding: 3px 6px; background: rgba(var(--crimson-rgb),.18); border-radius: 2px; }
 /* Grado activo de un talento elegido (resaltado vs atenuado) */
 .js-grade-block.grade-on{color:var(--metal-ink);background:rgba(var(--gold-rgb),.10);border-left:2px solid var(--edge-gold-strong);padding-left:7px}
 .js-grade-block.grade-active{color:var(--goldb);background:rgba(var(--gold-rgb),.18);border-left:3px solid var(--gold);font-weight:600}
 .js-grade-block.grade-off{opacity:.45;font-style:italic}
 
 /* Selector de Fuente de Poder (en el resumen de Talentos, cuando el Canal está abierto) */
-.fuente-row{display:flex;align-items:center;gap:8px;background:rgba(74,158,202,.06);
-  border:1px solid rgba(74,158,202,.28);border-radius:var(--r);padding:7px 10px;margin-bottom:2px}
+.fuente-row{display:flex;align-items:center;gap:8px;background:rgba(var(--ice-rgb),.06);
+  border:1px solid rgba(var(--ice-rgb),.28);border-radius:var(--r);padding:7px 10px;margin-bottom:2px}
 .fuente-lbl{font-family:var(--fd);font-size:var(--fs-xs);color:var(--ice);letter-spacing:.1em;text-transform:uppercase;flex-shrink:0}
 .fuente-sel{flex:1;min-width:0;background:var(--deep);border:1px solid var(--rim);border-radius:var(--r);
   color:var(--bright);font-family:var(--fm);font-size:var(--fs-sm);padding:6px 8px;min-height:34px;cursor:pointer}
 .fuente-sel:focus{outline:none;border-color:var(--ice)}
 /* Fuente en solo lectura (resumen/detalle) */
-.fuente-row.readonly{background:rgba(74,158,202,.05);border-style:dashed}
+.fuente-row.readonly{background:rgba(var(--ice-rgb),.05);border-style:dashed}
 .fuente-val{flex:1;min-width:0;font-family:var(--fd);font-size:var(--fs-lg);color:var(--ice);font-weight:600;letter-spacing:.03em}
 /* Stepper de Grado en el gestor (− G2 / 3 +) */
 .dc-gsel.gsel-stepper{align-items:center;gap:8px}
@@ -1759,7 +1760,7 @@ details[open] > summary::before { content: '▾'; }
   pointer-events:none;align-items:center;
 }
 .toast{
-  background:rgba(19,16,29,.96);
+  background:rgba(var(--raised-rgb),.96);
   color:var(--bright);
   padding:12px 16px;border-radius:12px;
   border:1px solid var(--edge);
@@ -1776,7 +1777,7 @@ details[open] > summary::before { content: '▾'; }
 /* Toast accionable (p. ej. "Nueva versión") — debe poder tocarse aunque el
    contenedor tenga pointer-events:none, y se resalta como pulsable. */
 .toast.t-action{pointer-events:auto;cursor:pointer;border-color:var(--edge-gold)}
-@media(hover:hover){.toast.t-action:hover{border-color:var(--edge-gold-strong);background:linear-gradient(135deg,rgba(30,24,44,.97),rgba(20,17,30,.98))}}
+@media(hover:hover){.toast.t-action:hover{border-color:var(--edge-gold-strong);background:linear-gradient(135deg,rgba(var(--raised-rgb),.97),rgba(var(--surface-rgb),.98))}}
 .toast.t-action:active{transform:scale(.97)}
 /* Subtle shimmer line on top */
 .toast::before{
@@ -2003,15 +2004,29 @@ input:focus-visible,textarea:focus-visible{outline:none}
 :root[data-estilo="clasico"] .pt,:root[data-estilo="clasico"] .dvdr,
 :root[data-estilo="clasico"] .set-lbl,:root[data-estilo="clasico"] .set-sum{letter-spacing:.08em}
 
-[data-theme="void"]{--edge-soft:rgba(51,51,51,.35);--edge:rgba(51,51,51,.55);--edge-strong:rgba(51,51,51,.75);--edge-gold:rgba(136,136,136,.4);--edge-gold-strong:rgba(136,136,136,.55);--void:#020202;--deep:#060606;--surface:#0c0c0c;--raised:#111111;--panel:#181818;--rim:#252525;--border:#333333;--muted:#8a8a8a;--dim:#999999;--text:#cccccc;--bright:#f0f0f0;--gold:#888888;--goldb:#aaaaaa;--crimson:#1a1a1a;--blood:#c27e82;--blood-fill:#8a4a4e;--ember:#a38c5f;--ice:#7b94ac;--sage:#7d9c80;
-  --void-rgb:2,2,2;--deep-rgb:6,6,6;--surface-rgb:12,12,12;--raised-rgb:17,17,17;--border-rgb:51,51,51;
-  --gold-rgb:136,136,136;--goldb-rgb:170,170,170;--danger-rgb:138,74,78;--crimson-rgb:26,26,26;--ember-rgb:163,140,95;--ice-rgb:123,148,172;--sage-rgb:125,156,128;
-  /* Acero en vez de oro */
-  --metal-1:#dcdcdc;--metal-2:#a6a6a6;--metal-3:#5c5c5c;--metal-4:#c6c6c6;
-  --metal-s1:#b9b9b9;--metal-s2:#9c9c9c;--metal-s3:#7a7a7a;--metal-s4:#b0b0b0;
-  --metal-b1:#e6e6e6;--metal-b3:#555555;--metal-b4:#cfcfcf;
-  --metal-ink:#d2d2d2;--metal-in-1:#171717;--metal-in-2:#0d0d0d;
-  --metal-fondo-1:28,28,28;--metal-fondo-2:16,16,16;}
+/* Gema, emblema y tinta de Art Déco. Va ANTES de los otros temas: misma
+   especificidad, gana el último. */
+:root{
+  --joya-rgb:155,106,214;
+  --joya-img:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 26"%3E%3Cdefs%3E%3ClinearGradient id="o" x1="0" y1="0" x2="0" y2="1"%3E%3Cstop offset="0" stop-color="%23f3d99a"/%3E%3Cstop offset=".5" stop-color="%23c9aa6f"/%3E%3Cstop offset="1" stop-color="%237a5f2c"/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points="10,0 20,13 10,26 0,13" fill="url(%23o)" stroke="%233a2a10" stroke-width=".8"/%3E%3Cpolygon points="10,1.6 18.4,13 10,24.4 1.6,13" fill="none" stroke="%23fff" stroke-opacity=".28" stroke-width=".5"/%3E%3Cg transform="translate(.4 3.4) scale(.8)"%3E%3Cpolygon points="12,1 20.5,12 12,23 3.5,12" fill="%239b6ad6"/%3E%3Cpolygon points="12,1 3.5,12 8.4,12 12,6.2" fill="%23fff" opacity=".45"/%3E%3Cpolygon points="12,1 20.5,12 15.6,12 12,6.2" fill="%23fff" opacity=".15"/%3E%3Cpolygon points="20.5,12 12,23 12,17.8 15.6,12" fill="%23000" opacity=".4"/%3E%3Cpolygon points="3.5,12 12,23 12,17.8 8.4,12" fill="%23000" opacity=".2"/%3E%3Cpolygon points="12,6.2 15.6,12 12,17.8 8.4,12" fill="%23fff" opacity=".12" stroke="%23fff" stroke-opacity=".35" stroke-width=".5"/%3E%3Cpolygon points="12,1 20.5,12 12,23 3.5,12" fill="none" stroke="%23000" stroke-opacity=".45" stroke-width=".8"/%3E%3Cpath d="M7.2 9.6 9.8 5.8" stroke="%23fff" stroke-width="1.1" stroke-linecap="round" opacity=".85"/%3E%3C/g%3E%3C/svg%3E');
+  --emblema-img:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23c9aa6f'%3E%3Ccircle cx='50' cy='50' r='44' stroke-opacity='.35' stroke-width='.8'/%3E%3Ccircle cx='50' cy='50' r='39' stroke-opacity='.22' stroke-width='.6' stroke-dasharray='1.5 3'/%3E%3Cpath d='M50 28 65.5 34.5 72 50 65.5 65.5 50 72 34.5 65.5 28 50 34.5 34.5Z' stroke-opacity='.3' stroke-width='.7'/%3E%3Cpath d='M50 12 58.5 41.5 88 50 58.5 58.5 50 88 41.5 58.5 12 50 41.5 41.5Z' stroke-opacity='.8' stroke-width='1.1' fill='%23c9aa6f' fill-opacity='.07'/%3E%3Ccircle cx='50' cy='50' r='3.5' fill='%23c9aa6f' fill-opacity='.75' stroke='none'/%3E%3C/svg%3E");
+  --card-ink:#100e18;
+}
+/* Cripta (v96): el tema principal de S&S Director. Piedra fría, hueso y verdín. */
+[data-theme="cripta"]{
+  --edge-soft:rgba(55,66,77,.35);--edge:rgba(55,66,77,.55);--edge-strong:rgba(55,66,77,.75);--edge-gold:rgba(194,187,156,.4);--edge-gold-strong:rgba(194,187,156,.55);
+  --void:#06080a;--deep:#090b0e;--surface:#0f1317;--raised:#161b21;--panel:#1d242b;--rim:#29323b;
+  --border:#37424d;--muted:#87919b;--dim:#9ba4ac;--text:#cfd0c6;--bright:#ecebe0;--gold:#c2bb9c;
+  --goldb:#e3ddc2;--crimson:#4a1c22;--ember:#cf7d3c;--ice:#6f9bb5;--sage:#5fa38f;--blood:#dd8f94;
+  --blood-fill:#a8474f;
+  --void-rgb:6,8,10;--dim-rgb:155,164,172;--deep-rgb:9,11,14;--surface-rgb:15,19,23;--raised-rgb:22,27,33;--border-rgb:55,66,77;--gold-rgb:194,187,156;--goldb-rgb:227,221,194;--crimson-rgb:74,28,34;--ember-rgb:207,125,60;--ice-rgb:111,155,181;--sage-rgb:95,163,143;--danger-rgb:168,71,79;
+  --metal-1:#efead4;--metal-2:#c2bb9c;--metal-3:#7d7965;--metal-4:#e3ddc2;--metal-s1:#c4c0ae;--metal-s2:#aba589;--metal-s3:#7d7965;--metal-s4:#c1bca5;--metal-b1:#f4f0de;--metal-b3:#706d5b;--metal-b4:#e3ddc2;--metal-ink:#e3ddc2;--metal-in-1:#1c2026;--metal-in-2:#12151a;
+  --metal-fondo-1:28,32,38;--metal-fondo-2:18,21,26;
+  --joya-rgb:95,163,143;
+  --joya-img:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 26"%3E%3Cdefs%3E%3ClinearGradient id="o" x1="0" y1="0" x2="0" y2="1"%3E%3Cstop offset="0" stop-color="%23e4e2d6"/%3E%3Cstop offset=".5" stop-color="%23a3a497"/%3E%3Cstop offset="1" stop-color="%23565a52"/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points="10,0 20,13 10,26 0,13" fill="url(%23o)" stroke="%231e2422" stroke-width=".8"/%3E%3Cpolygon points="10,1.6 18.4,13 10,24.4 1.6,13" fill="none" stroke="%23fff" stroke-opacity=".28" stroke-width=".5"/%3E%3Cg transform="translate(.4 3.4) scale(.8)"%3E%3Cpolygon points="12,1 20.5,12 12,23 3.5,12" fill="%235fa38f"/%3E%3Cpolygon points="12,1 3.5,12 8.4,12 12,6.2" fill="%23fff" opacity=".45"/%3E%3Cpolygon points="12,1 20.5,12 15.6,12 12,6.2" fill="%23fff" opacity=".15"/%3E%3Cpolygon points="20.5,12 12,23 12,17.8 15.6,12" fill="%23000" opacity=".4"/%3E%3Cpolygon points="3.5,12 12,23 12,17.8 8.4,12" fill="%23000" opacity=".2"/%3E%3Cpolygon points="12,6.2 15.6,12 12,17.8 8.4,12" fill="%23fff" opacity=".12" stroke="%23fff" stroke-opacity=".35" stroke-width=".5"/%3E%3Cpolygon points="12,1 20.5,12 12,23 3.5,12" fill="none" stroke="%23000" stroke-opacity=".45" stroke-width=".8"/%3E%3Cpath d="M7.2 9.6 9.8 5.8" stroke="%23fff" stroke-width="1.1" stroke-linecap="round" opacity=".85"/%3E%3C/g%3E%3C/svg%3E');
+  --emblema-img:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23c2bb9c'%3E%3Ccircle cx='50' cy='50' r='44' stroke-opacity='.35' stroke-width='.8'/%3E%3Ccircle cx='50' cy='50' r='39' stroke-opacity='.22' stroke-width='.6' stroke-dasharray='1.5 3'/%3E%3Cpath d='M50 28 65.5 34.5 72 50 65.5 65.5 50 72 34.5 65.5 28 50 34.5 34.5Z' stroke-opacity='.3' stroke-width='.7'/%3E%3Cpath d='M50 12 58.5 41.5 88 50 58.5 58.5 50 88 41.5 58.5 12 50 41.5 41.5Z' stroke-opacity='.8' stroke-width='1.1' fill='%23c2bb9c' fill-opacity='.07'/%3E%3Ccircle cx='50' cy='50' r='3.5' fill='%23c2bb9c' fill-opacity='.75' stroke='none'/%3E%3C/svg%3E");
+  --card-ink:#0f1317;
+}
 
 /* Background image overlays — ensure readability */
 #home-screen::before,.pages-wrapper::before{
@@ -2069,19 +2084,20 @@ body.port-border-none .port-card-edit{
 
 /* Arcano (v88): tinta astral. Fondo índigo profundo, violeta claro para
    títulos y un segundo acento cian (Ingenio, filete de los rasgos). */
-[data-theme="arcane"]{--edge-soft:rgba(43,56,114,.35);--edge:rgba(43,56,114,.55);--edge-strong:rgba(43,56,114,.75);--edge-gold:rgba(185,148,247,.4);--edge-gold-strong:rgba(185,148,247,.55);
-  --void:#03040e;--deep:#050818;--surface:#070a1f;--raised:#0d1330;--panel:#121a3d;--rim:#1d2752;--border:#2b3872;
-  --muted:#8a90c4;--dim:#9aa0d6;--text:#d3d4f6;--bright:#eeeefe;
-  --gold:#b994f7;--goldb:#cfb2ff;
-  --crimson:#3a1080;--blood:#e07aa8;--blood-fill:#b04a7c;--ember:#f0a066;--ice:#6fd3e6;--sage:#4fc0a8;
-  --void-rgb:3,4,14;--deep-rgb:5,8,24;--surface-rgb:7,10,31;--raised-rgb:13,19,48;--border-rgb:43,56,114;
-  --gold-rgb:185,148,247;--goldb-rgb:207,178,255;--danger-rgb:176,74,124;--crimson-rgb:58,16,128;--ember-rgb:240,160,102;--ice-rgb:111,211,230;--sage-rgb:79,192,168;
-  /* Metal violeta */
-  --metal-1:#e0ccff;--metal-2:#b994f7;--metal-3:#5b2f9e;--metal-4:#cfb2ff;
-  --metal-s1:#b79be6;--metal-s2:#9a7ad6;--metal-s3:#7558b4;--metal-s4:#ad8fe0;
-  --metal-b1:#dcc4ff;--metal-b3:#54299a;--metal-b4:#c08cfa;
-  --metal-ink:#cfb2fb;--metal-in-1:#141030;--metal-in-2:#0b0a1e;
-  --metal-fondo-1:22,18,48;--metal-fondo-2:12,11,30;
+/* Arcano (v96): noche índigo menos saturada, plata violeta y gema de hielo. */
+[data-theme="arcane"]{
+  --edge-soft:rgba(54,62,98,.35);--edge:rgba(54,62,98,.55);--edge-strong:rgba(54,62,98,.75);--edge-gold:rgba(181,160,232,.4);--edge-gold-strong:rgba(181,160,232,.55);
+  --void:#05060d;--deep:#080a14;--surface:#0d101d;--raised:#141829;--panel:#1b2036;--rim:#272d49;
+  --border:#363e62;--muted:#8d93b8;--dim:#a1a7c9;--text:#d0d3e4;--bright:#eff0f8;--gold:#b5a0e8;
+  --goldb:#d6c9fa;--crimson:#38205e;--ember:#dd9562;--ice:#74c0d8;--sage:#5fb8a2;--blood:#e08bab;
+  --blood-fill:#a84a73;
+  --void-rgb:5,6,13;--dim-rgb:161,167,201;--deep-rgb:8,10,20;--surface-rgb:13,16,29;--raised-rgb:20,24,41;--border-rgb:54,62,98;--gold-rgb:181,160,232;--goldb-rgb:214,201,250;--crimson-rgb:56,32,94;--ember-rgb:221,149,98;--ice-rgb:116,192,216;--sage-rgb:95,184,162;--danger-rgb:168,74,115;
+  --metal-1:#e9e2fb;--metal-2:#b5a0e8;--metal-3:#62529a;--metal-4:#d6c9fa;--metal-s1:#c0b4e0;--metal-s2:#a191cf;--metal-s3:#6f61a3;--metal-s4:#b8abdc;--metal-b1:#eee8fd;--metal-b3:#574890;--metal-b4:#cbbbf5;--metal-ink:#d6c9fa;--metal-in-1:#191a2e;--metal-in-2:#0f101d;
+  --metal-fondo-1:26,26,46;--metal-fondo-2:16,17,30;
+  --joya-rgb:116,192,216;
+  --joya-img:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 26"%3E%3Cdefs%3E%3ClinearGradient id="o" x1="0" y1="0" x2="0" y2="1"%3E%3Cstop offset="0" stop-color="%23e6e2f4"/%3E%3Cstop offset=".5" stop-color="%23a59dc6"/%3E%3Cstop offset="1" stop-color="%23544d74"/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points="10,0 20,13 10,26 0,13" fill="url(%23o)" stroke="%231b1a2c" stroke-width=".8"/%3E%3Cpolygon points="10,1.6 18.4,13 10,24.4 1.6,13" fill="none" stroke="%23fff" stroke-opacity=".28" stroke-width=".5"/%3E%3Cg transform="translate(.4 3.4) scale(.8)"%3E%3Cpolygon points="12,1 20.5,12 12,23 3.5,12" fill="%2374c0d8"/%3E%3Cpolygon points="12,1 3.5,12 8.4,12 12,6.2" fill="%23fff" opacity=".45"/%3E%3Cpolygon points="12,1 20.5,12 15.6,12 12,6.2" fill="%23fff" opacity=".15"/%3E%3Cpolygon points="20.5,12 12,23 12,17.8 15.6,12" fill="%23000" opacity=".4"/%3E%3Cpolygon points="3.5,12 12,23 12,17.8 8.4,12" fill="%23000" opacity=".2"/%3E%3Cpolygon points="12,6.2 15.6,12 12,17.8 8.4,12" fill="%23fff" opacity=".12" stroke="%23fff" stroke-opacity=".35" stroke-width=".5"/%3E%3Cpolygon points="12,1 20.5,12 12,23 3.5,12" fill="none" stroke="%23000" stroke-opacity=".45" stroke-width=".8"/%3E%3Cpath d="M7.2 9.6 9.8 5.8" stroke="%23fff" stroke-width="1.1" stroke-linecap="round" opacity=".85"/%3E%3C/g%3E%3C/svg%3E');
+  --emblema-img:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23b5a0e8'%3E%3Ccircle cx='50' cy='50' r='44' stroke-opacity='.35' stroke-width='.8'/%3E%3Ccircle cx='50' cy='50' r='39' stroke-opacity='.22' stroke-width='.6' stroke-dasharray='1.5 3'/%3E%3Cpath d='M50 28 65.5 34.5 72 50 65.5 65.5 50 72 34.5 65.5 28 50 34.5 34.5Z' stroke-opacity='.3' stroke-width='.7'/%3E%3Cpath d='M50 12 58.5 41.5 88 50 58.5 58.5 50 88 41.5 58.5 12 50 41.5 41.5Z' stroke-opacity='.8' stroke-width='1.1' fill='%23b5a0e8' fill-opacity='.07'/%3E%3Ccircle cx='50' cy='50' r='3.5' fill='%23b5a0e8' fill-opacity='.75' stroke='none'/%3E%3C/svg%3E");
+  --card-ink:#0d101d;
 }
 
 /* ── Inline style helpers (extracted from repeated inline styles) ── */
@@ -2415,7 +2431,7 @@ body.port-border-none .port-card-edit{
 /* Selected column */
 #apt_panel .apt-col:last-child{
   display:flex;flex-direction:column;overflow:hidden;min-height:0;
-  background:rgba(8,6,14,.4);
+  background:rgba(var(--deep-rgb),.4);
 }
 
 .apt-col-hdr{
@@ -2949,9 +2965,7 @@ input.pillar-in:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(var(--g
    Base #100e18; el grano (más intenso, 13%) se desvanece de arriba
    hacia abajo: mucho ruido → cero ruido, con bloom dorado sutil.
 ══════════════════════════════════════════ */
-:root{
-  --card-ink: #100e18;
-}/* ══════════════════════════════════════════
+/* ══════════════════════════════════════════
    REVAMP v45 — Ajustes de feedback visual (lote 8)
 ══════════════════════════════════════════ */
 /* 1 · Cajón del roster: negro sólido */
@@ -3024,7 +3038,7 @@ input.pillar-in:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(var(--g
 .bnav{position:relative}
 .nav-thread{
   position:absolute;top:-1px;left:0;width:20%;height:2px;border-radius:1px;
-  background:linear-gradient(90deg, rgba(138,107,53,0), rgba(var(--goldb-rgb),.7) 30%, rgba(178,143,90,.7) 70%, rgba(138,107,53,0));
+  background:linear-gradient(90deg, rgba(var(--gold-rgb),0), rgba(var(--goldb-rgb),.7) 30%, rgba(var(--gold-rgb),.7) 70%, rgba(var(--gold-rgb),0));
   transition:transform .28s cubic-bezier(.22,.61,.36,1);
   pointer-events:none;
 }
@@ -3057,7 +3071,7 @@ input.pillar-in:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(var(--g
    El dorado de las piezas de identidad —el marco del retrato, su nombre,
    las insignias de Linaje/Arquetipo/Trasfondo y las tarjetas del roster—
    baja un 10% de intensidad. Se hace con color-mix sobre los tokens de
-   tema (no con hex fijos) para que los temas alternativos —Vacío y Arcano,
+   tema (no con hex fijos) para que los temas alternativos —Cripta y Arcano,
    que redefinen --gold/--goldb— se atenúen igual.
    Los hex literales que preceden a cada color-mix son el respaldo para
    navegadores sin color-mix: mismos valores, calculados al 90% del tema
@@ -3078,7 +3092,7 @@ input.pillar-in:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(var(--g
 /* Marco del retrato (ficha de personaje) */
 .port-card{ background:linear-gradient(var(--deep),var(--deep)) padding-box, var(--oro-metal-90) border-box; }
 /* Nombre bajo el retrato */
-.port-name{ color:#caaf71; }
+.port-name{ color:color-mix(in srgb,var(--goldb) 92%,#000); }
 /* Insignias de Identidad & Origen.
    Usan un oro MÁS SUAVE que el resto de piezas doradas: lo que hace que un
    borde parezca metal pulido es el vaivén claro→oscuro→claro del degradado,
@@ -3090,7 +3104,7 @@ input.pillar-in:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(var(--g
   --oro-suave: linear-gradient(140deg, var(--metal-s1) 0%, var(--metal-s2) 38%, var(--metal-s3) 62%, var(--metal-s4) 100%);
 }
 .ibadge{
-  color:#caaf71;
+  color:color-mix(in srgb,var(--goldb) 92%,#000);
   background:
     linear-gradient(180deg, rgba(var(--metal-fondo-1),.96), rgba(var(--metal-fondo-2),.96)) padding-box,
     var(--oro-suave) border-box;
@@ -3522,20 +3536,19 @@ input.pillar-in:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(var(--g
   content:'';flex:0 0 auto;display:inline-block;
   /* v57.7: una amatista engastada en oro en lugar del triángulo. Abierta
      está en pie y brilla; plegada se tumba (gira 90°) y se apaga un poco.
-     La imagen lleva sus colores, así que en el tema Vacío se desatura. */
+     Cada tema trae su gema en --joya-img (v96). */
   width:11px;height:14.3px;
-  background:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 26"%3E%3Cdefs%3E%3ClinearGradient id="o" x1="0" y1="0" x2="0" y2="1"%3E%3Cstop offset="0" stop-color="%23f3d99a"/%3E%3Cstop offset=".5" stop-color="%23c9aa6f"/%3E%3Cstop offset="1" stop-color="%237a5f2c"/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points="10,0 20,13 10,26 0,13" fill="url(%23o)" stroke="%233a2a10" stroke-width=".8"/%3E%3Cpolygon points="10,1.6 18.4,13 10,24.4 1.6,13" fill="none" stroke="%23fff" stroke-opacity=".28" stroke-width=".5"/%3E%3Cg transform="translate(.4 3.4) scale(.8)"%3E%3Cpolygon points="12,1 20.5,12 12,23 3.5,12" fill="%239b6ad6"/%3E%3Cpolygon points="12,1 3.5,12 8.4,12 12,6.2" fill="%23fff" opacity=".45"/%3E%3Cpolygon points="12,1 20.5,12 15.6,12 12,6.2" fill="%23fff" opacity=".15"/%3E%3Cpolygon points="20.5,12 12,23 12,17.8 15.6,12" fill="%23000" opacity=".4"/%3E%3Cpolygon points="3.5,12 12,23 12,17.8 8.4,12" fill="%23000" opacity=".2"/%3E%3Cpolygon points="12,6.2 15.6,12 12,17.8 8.4,12" fill="%23fff" opacity=".12" stroke="%23fff" stroke-opacity=".35" stroke-width=".5"/%3E%3Cpolygon points="12,1 20.5,12 12,23 3.5,12" fill="none" stroke="%23000" stroke-opacity=".45" stroke-width=".8"/%3E%3Cpath d="M7.2 9.6 9.8 5.8" stroke="%23fff" stroke-width="1.1" stroke-linecap="round" opacity=".85"/%3E%3C/g%3E%3C/svg%3E') center/contain no-repeat;
-  filter:drop-shadow(0 0 3px rgba(155,106,214,.7)) drop-shadow(0 1px 1px rgba(0,0,0,.6));
+  background:var(--joya-img) center/contain no-repeat;
+  filter:drop-shadow(0 0 3px rgba(var(--joya-rgb),.7)) drop-shadow(0 1px 1px rgba(0,0,0,.6));
   transform:rotate(0deg);transform-origin:50% 50%;
   transition:transform .18s ease, filter .18s, opacity .18s;
 }
 .panel.fold:not([open]) > summary::before{
   transform:rotate(90deg);opacity:.8;
-  filter:drop-shadow(0 0 1.5px rgba(155,106,214,.45)) drop-shadow(0 1px 1px rgba(0,0,0,.6));
+  filter:drop-shadow(0 0 1.5px rgba(var(--joya-rgb),.45)) drop-shadow(0 1px 1px rgba(0,0,0,.6));
 }
-[data-theme="void"] .panel.fold > summary::before{filter:saturate(.3) drop-shadow(0 1px 1px rgba(0,0,0,.6))}
 .panel.fold > summary > .pt::before{content:none}
-@media(hover:hover){.panel.fold > summary:hover::before{opacity:1;filter:drop-shadow(0 0 5px rgba(155,106,214,.85)) drop-shadow(0 1px 1px rgba(0,0,0,.6))}}
+@media(hover:hover){.panel.fold > summary:hover::before{opacity:1;filter:drop-shadow(0 0 5px rgba(var(--joya-rgb),.85)) drop-shadow(0 1px 1px rgba(0,0,0,.6))}}
 @media(prefers-reduced-motion:reduce){.panel.fold > summary::before{transition:none}}
 /* El título cede espacio antes que empujar nada fuera */
 .panel.fold > summary > .pt{min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -3576,7 +3589,7 @@ input.pillar-in:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(var(--g
 .rac-step:active{transform:scale(.9);border-color:var(--edge-gold-strong)}
 @media(hover:hover){.rac-step:hover{border-color:var(--edge-gold)}}
 .rac-step:disabled{opacity:.3;cursor:not-allowed;transform:none}
-.rac-step--mas{color:var(--sage);border-color:rgba(122,158,110,.45)}
+.rac-step--mas{color:var(--sage);border-color:rgba(var(--sage-rgb),.45)}
 .rac-num{
   text-align:center;font-family:var(--fm);line-height:1;
   display:flex;flex-direction:column;align-items:center;gap:3px;
@@ -3630,7 +3643,7 @@ input.pillar-in:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(var(--g
   margin:9px 0 0;font-size:var(--fs-md);color:var(--muted);
   line-height:1.45;text-align:center;
 }
-.rac-note--vacio{color:#d06070}
+.rac-note--vacio{color:var(--blood)}
 .rac-panel--vacio{border-color:rgba(var(--danger-rgb),.45)}
 @media(prefers-reduced-motion:reduce){
   .rac-step,.rac-lata,.rac-lata__cuerpo,.rac-lata__tapa{transition:none}
@@ -3698,15 +3711,15 @@ input.pillar-in:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(var(--g
      familia elegida en Ajustes porque --fb se redefine en el mismo <html>. */
   --fn:var(--fb);
 }
-[data-theme="void"]{
-  --res-pv:#9a5a5e;    --res-pv-ink:#c9989b;
-  --res-pv-bar:#7d9c80; --res-pv-bar-ink:#a9c4ab;
-  --res-adr:#9a7a52;   --res-adr-ink:#c8ab86;
-  --res-ing:var(--ice); --res-ing-ink:#9fb4c8;
-  --res-carne:#7a5566; --res-carne-ink:#b8949f;
-  --tipo-pasivo:#bdbdbd; --tipo-habilitador:#9cb59f;
-  --tipo-disparador:#c0a47e; --tipo-modificador:#a9a9c9;
-  --amber:#c2a276;
+[data-theme="cripta"]{
+  --res-pv:#a8474f;    --res-pv-ink:#e3a3a7;
+  --res-pv-bar:#5fa38f; --res-pv-bar-ink:#93cdb9;
+  --res-adr:#b8743f;   --res-adr-ink:#dfae84;
+  --res-ing:var(--ice); --res-ing-ink:#9cc0d4;
+  --res-carne:#7d4a5c; --res-carne-ink:#cf9fb0;
+  --tipo-pasivo:#cfc8a8; --tipo-habilitador:#7fc3ad;
+  --tipo-disparador:#d99a6a; --tipo-modificador:#a9b4d6;
+  --amber:#c9a96a;
 }
 /* Arcano (v88): recursos y tipos en tonos fríos, para que no se confunda con Art Déco. */
 [data-theme="arcane"]{
@@ -3793,12 +3806,10 @@ input.pillar-in:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(var(--g
 .port-card:has(img[src^="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80'"]),
 .port-card-edit:has(img[src^="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80'"]){
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23c9aa6f'%3E%3Ccircle cx='50' cy='50' r='44' stroke-opacity='.35' stroke-width='.8'/%3E%3Ccircle cx='50' cy='50' r='39' stroke-opacity='.22' stroke-width='.6' stroke-dasharray='1.5 3'/%3E%3Cpath d='M50 28 65.5 34.5 72 50 65.5 65.5 50 72 34.5 65.5 28 50 34.5 34.5Z' stroke-opacity='.3' stroke-width='.7'/%3E%3Cpath d='M50 12 58.5 41.5 88 50 58.5 58.5 50 88 41.5 58.5 12 50 41.5 41.5Z' stroke-opacity='.8' stroke-width='1.1' fill='%23c9aa6f' fill-opacity='.07'/%3E%3Ccircle cx='50' cy='50' r='3.5' fill='%23c9aa6f' fill-opacity='.75' stroke='none'/%3E%3C/svg%3E") center 44% / 52% no-repeat,
+    var(--emblema-img) center 44% / 52% no-repeat,
     radial-gradient(ellipse at 50% 44%, color-mix(in srgb,var(--gold) 12%,transparent), transparent 62%),
     linear-gradient(180deg,var(--panel),var(--deep));
 }
-[data-theme="void"] .port-card:has(img[src^="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80'"]),
-[data-theme="void"] .port-card-edit:has(img[src^="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80'"]){filter:grayscale(1)}
 .port-card img[src^="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80'"],
 .port-card-edit img[src^="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80'"]{opacity:0}
 
@@ -4365,8 +4376,9 @@ input[type=text],input[type=number],input[type=search],select,textarea{font-size
 ══════════════════════════════════════════ */
 /* Nivel y alineamiento en un blanco casi puro, apenas enfriado para no
    deslumbrar; la leyenda, en el tono de texto del resto de la app. */
-:root{--port-ink:#efedf3}
-[data-theme="void"]{--port-ink:#ededed}
+:root{--port-ink:#f3ecdf}
+[data-theme="cripta"]{--port-ink:#ecebe0}
+[data-theme="arcane"]{--port-ink:#eff0f8}
 /* Nivel: versalitas, bastante más pequeño que el nombre */
 .port-lvl{font-size:var(--fs-2xs);letter-spacing:.18em;color:var(--port-ink)}
 /* Alineamiento: un dato, no un título. Tal como se guarda («Neutral
@@ -4731,3 +4743,10 @@ details.rasgo-item > summary.rasgo-sum::before{content:none}
   .fs-hdr-sub{display:none}
   #apt_panel .apt-col:first-child .apt-col-hdr{display:none}
 }
+
+/* Medallas de habilidad (v96): el engaste toma el metal del tema. */
+#g-sk-oro stop:nth-child(1),#g-sk-bronce stop:nth-child(1){stop-color:var(--metal-b1)}
+#g-sk-oro stop:nth-child(2),#g-sk-bronce stop:nth-child(2){stop-color:var(--metal-2)}
+#g-sk-oro stop:nth-child(3),#g-sk-bronce stop:nth-child(3){stop-color:var(--metal-3)}
+#g-sk-oro stop:nth-child(4){stop-color:var(--metal-b4)}
+#g-sk-bronce stop:nth-child(4){stop-color:var(--metal-b3)}
