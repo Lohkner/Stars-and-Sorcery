@@ -20,6 +20,7 @@
 (function () {
   const PARAM = new URLSearchParams(location.search);
   if (PARAM.get('check') !== '1') return;
+  app._sinBorradores = true;   // el personaje de prueba no deja rastro
 
   const $ = id => document.getElementById(id);
   const esperar = ms => new Promise(r => setTimeout(r, ms));

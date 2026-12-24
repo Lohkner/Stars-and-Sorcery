@@ -1,4 +1,20 @@
-# S&S Companion — v94.0
+# S&S Companion — v95.1
+
+## Novedades v95.1 — Tarjetas del Asistente
+
+`CACHE_VERSION` sube a `ss-companion-v173`. Las tarjetas usan la letra de lectura de la app, con texto algo mayor, y el Grado va en una etiqueta dorada en vez de un bloque azul.
+
+## Novedades v95.0 — Revisión de uso (24-12-2026)
+
+`CACHE_VERSION` sube a `ss-companion-v172`. Las reglas no cambian.
+
+- **Botón Atrás del sistema:** cierra lo que esté abierto (gestor, Ajustes, dado, paso del Asistente) y vuelve al Inicio, en vez de salir de la app. Escape hace lo mismo sin salir de la ficha. Vive en `js/navegacion.js` y usa los cierres de los botones, con sus escudos contra toques que traspasan.
+- **Borrador automático:** los cambios sin guardar sobreviven si la app se cierra. El Inicio ofrece Recuperar o Descartar, y abrir el personaje los trae. El personaje guardado no cambia hasta pulsar «Guardar».
+- **Gestor de Axiomas** (antes «Conjuros»): «Seleccionados» va plegado en móvil, los nombres se leen enteros y la lista vacía explica por qué y ofrece «Quitar filtros».
+- **Asistente:** pregunta antes de salir si ya elegiste algo.
+- **Lectura y toque:** textos casi invisibles con contraste suficiente, botones de 44 px, zoom con los dedos en Android y marco completo en pantallas de 320 px.
+- **Teclado y lector de pantalla:** no se entra en paneles cerrados ni en páginas fuera de la vista.
+- **Icono de instalación:** PNG de 180, 192 y 512 px (`icons/`), con versión adaptable.
 
 ## Novedades v94.0 — Manuales Official del 24-12-2026 (Manual v10, Compendio v18, Catálogo v9)
 

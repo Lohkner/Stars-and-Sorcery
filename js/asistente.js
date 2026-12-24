@@ -267,7 +267,14 @@
     if (etiqueta) h.appendChild(el('span', 'wiz-opt-tag', etiqueta));
     btn.appendChild(h);
     if (texto) btn.appendChild(el('span', 'wiz-opt-t', texto));
-    if (sub)   btn.appendChild(el('span', 'wiz-opt-sub', sub));
+    if (sub) {
+      const s = el('span', 'wiz-opt-sub');
+      // «G1: …» → el Grado va en su etiqueta, aparte del texto.
+      const g = /^(G\d): ([\s\S]*)$/.exec(sub);
+      if (g) s.appendChild(el('span', 'wiz-opt-g', g[1]));
+      s.appendChild(el('span', '', g ? g[2] : sub));
+      btn.appendChild(s);
+    }
     btn.onclick = onClick;
     return btn;
   }
@@ -1160,6 +1167,7 @@
   }
 
   function pintar() {
+    document.dispatchEvent(new Event('ss:capas'));
     $('wiz_ttl').textContent = PASOS[S.paso];
     $('wiz_sub').textContent = `Paso ${S.paso + 1} de ${PASOS.length} · ${MINUTOS[S.paso]}`;
     const bars = $('wiz_bars'); bars.textContent = '';
@@ -1346,6 +1354,7 @@
     }
     cerrar();
     app.goToPage(0);
+    if (Object.keys(S.asign).length) app._markUnsaved();   // creado, pero sin guardar
     if (completo) {
       app.toast(`${S.nombre.trim()} listo — revisa la ficha y guarda`, 'ok');
     } else {
@@ -1543,6 +1552,9 @@
     volcar(true);
   }
 
+  /** Paso actual, para el botón Atrás (js/navegacion.js). */
+  app._wizPaso = () => (S ? S.paso : 0);
+
   /** Abre el panel sin reiniciar `S`, que es lo que hace abrir(). */
   function abrirConEstado() {
     const p = $('wiz_panel');
@@ -1564,18 +1576,22 @@
     p.classList.remove('fs-open');
     document.body.style.overflow = '';
   }
+  let alAbrir = '';        // para saber si hay algo que perder al salir
   function abrir() {
     S = nuevoEstado();
     const p = $('wiz_panel');
     p.classList.add('fs-open');
     document.body.style.overflow = 'hidden';
     pintar();
+    alAbrir = JSON.stringify(S);
   }
 
   $('wiz_back').onclick = () => {
     if (S && S.paso > 0) { S.paso--; pintar(); return; }
-    cerrar();
-    app.showScreen('home');
+    const salir = () => { app._tapShield(); cerrar(); app.renderHome(); app.showScreen('home'); };
+    if (S && JSON.stringify(S) !== alAbrir) {
+      app._confirm('¿Salir del Asistente?', 'Se perderá lo que llevas elegido.', 'Salir', salir, $('wiz_panel'));
+    } else salir();
   };
   $('wiz_next').onclick = () => {
     if (queFalta()) return;

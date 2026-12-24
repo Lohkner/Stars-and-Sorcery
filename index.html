@@ -4,17 +4,18 @@
 <meta charset="UTF-8">
 <!-- CRITICAL: this inline style fires before any stylesheet and kills the iOS white flash -->
 <style>html,body{background:#07060a!important}*{box-sizing:border-box}</style>
-<!-- maximum-scale=1 evita el auto-zoom de iOS al enfocar inputs pequeños sin
-     bloquear el pellizco (iOS lo permite siempre); user-scalable=no se retira
-     por accesibilidad (WCAG 1.4.4). interactive-widget hace que el teclado en
+<!-- Sin maximum-scale: en Android impedía ampliar con los dedos (WCAG 1.4.4).
+     iOS sí lo lleva (abajo): allí no bloquea el pellizco y evita que la
+     página se amplíe sola al enfocar un campo pequeño. interactive-widget hace que el teclado en
      pantalla de Android encoja el layout en vez de tapar los controles. -->
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<script>if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.querySelector('meta[name=viewport]').content+=', maximum-scale=1';</script>
 <meta name="theme-color" content="#07060a">
 <meta name="background-color" content="#07060a">
 <title>S&amp;S Companion</title>
 <meta name="description" content="Hoja de personaje digital para Stars &amp; Sorcery RPG. Gestiona estadísticas, inventario, talentos y tiradas de dados.">
 <link rel="icon" type="image/webp" href="Bind_Pact_Weapon.webp">
-<link rel="apple-touch-icon" href="Bind_Pact_Weapon.webp">
+<link rel="apple-touch-icon" href="icons/icono-180.png">
 <link rel="manifest" href="manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -112,7 +113,7 @@
       <p class="dice-hist-vacia" id="dice_hist_vacia" hidden>Aún no hay tiradas con este personaje.</p>
     </details>
     <button class="dice-close-btn" id="dice-close-btn" data-action="closeDiceOverlay" aria-label="Cerrar resultado de dados"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg>Cerrar</button>
-    <div style="font-family:var(--fm);font-size:var(--fs-2xs);color:var(--border);letter-spacing:.08em;margin-top:2px">↓ desliza para cerrar</div>
+    <div style="font-family:var(--fm);font-size:var(--fs-2xs);color:var(--muted);letter-spacing:.08em;margin-top:2px">↓ desliza para cerrar</div>
   </div>
 </div>
 <input type="file" id="img_input" accept="image/*" style="display:none" onchange="app.startCrop(this)">
@@ -129,7 +130,7 @@
   </div>
 
   <div class="fs-body">
-    <div class="apt-layout">
+    <div class="apt-layout" id="apt_layout">
       <!-- LEFT: Available -->
       <div class="apt-col">
         <div class="apt-col-hdr">
@@ -152,15 +153,19 @@
           <div class="apt-lvls" id="apt_levels"></div>
         </div>
         <span class="apt-count" id="apt_avail_count"></span>
+        <div class="apt-vacio" id="apt_vacio" role="status" hidden>
+          <p>Nada coincide con la búsqueda y los filtros.</p>
+          <button type="button" class="btn btn-g" onclick="app._aptQuitarFiltros()">Quitar filtros</button>
+        </div>
         <div class="apt-col-body" id="apt_available_list"></div>
       </div>
       <!-- RIGHT: Selected -->
       <div class="apt-col">
         <div class="apt-col-hdr">
-          <div style="display:flex;align-items:center;gap:7px">
+          <button type="button" class="apt-sel-toggle" id="apt_sel_toggle" aria-expanded="false" aria-controls="apt_selected_list" onclick="app._aptVerSeleccion()">
             <span class="apt-col-title active-col">Seleccionados</span>
             <span class="mft-count" id="apt_sel_count">0</span>
-          </div>
+          </button>
           <button class="bmini br" style="font-size:var(--fs-xs);padding:6px 12px;min-height:38px"
             data-action="_aptClearAll"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg>Limpiar</button>
         </div>
@@ -168,7 +173,7 @@
           <p id="apt_selected_empty" style="display:none;text-align:center;color:var(--muted);
             font-style:italic;font-size:var(--fs-md);margin-top:20px;line-height:1.8;padding:0 12px">
             Sin selección.<br>
-            <span style="font-size:var(--fs-sm);color:var(--border)">Toca un ítem para añadir.</span>
+            <span style="font-size:var(--fs-sm);color:var(--muted)">Toca un ítem para añadir.</span>
           </p>
         </div>
       </div>
@@ -215,6 +220,9 @@
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       Ajustes &amp; Datos
     </button>
+
+    <!-- Cambios sin guardar de una sesión anterior -->
+    <div id="home_borradores"></div>
 
     <!-- Roster -->
     <div class="home-roster-wrap">
@@ -645,17 +653,17 @@
               </div>
             </div>
           </details>
-          <!-- Conjuros panel -->
+          <!-- Axiomas panel -->
           <details class="panel fold" id="fold_conjuros" data-fold="conjuros" open>
             <summary class="ph">
-              <span class="pt">Conjuros</span>
+              <span class="pt">Axiomas</span>
               <div class="pill-badge">
                 <span id="spells_count" style="color:var(--ice);font-weight:700">0</span>
               </div>
             </summary>
             <!-- Summary (default) -->
             <div id="spells_summary_view">
-              <div id="spells_summary_list"><div class="empty-state"><span class="es-rune">✦</span><span class="es-line">Aún sin conjuros</span><div class="es-hint">El Gestor te espera</div></div></div>
+              <div id="spells_summary_list"><div class="empty-state"><span class="es-rune">✦</span><span class="es-line">Aún sin axiomas</span><div class="es-hint">El Gestor te espera</div></div></div>
               <div style="text-align:center;margin-top:8px">
                 <button class="btn btn-g" style="font-size:var(--fs-md)" onclick="app.openAptManager('spells')"><svg class="ico" aria-hidden="true"><use href="#i-quill"/></svg>Gestionar Conjuros</button>
               </div>
@@ -1060,7 +1068,7 @@
       <button class="catbtn db-cat" onclick="app.dbEditCategory('armors')" aria-label="Editar Armaduras"><span class="catbtn-dot"></span>Armaduras</button>
       <button class="catbtn db-cat" onclick="app.dbEditCategory('shields')" aria-label="Editar Escudos"><span class="catbtn-dot"></span>Escudos</button>
       <div class="dbs-section-label">Magia</div>
-      <button class="catbtn db-cat" onclick="app.dbEditCategory('spells')" aria-label="Editar Trucos y Conjuros"><span class="catbtn-dot"></span>Trucos / Conjuros</button>
+      <button class="catbtn db-cat" onclick="app.dbEditCategory('spells')" aria-label="Editar Trucos y Axiomas"><span class="catbtn-dot"></span>Trucos / Axiomas</button>
       <div style="flex:1"></div>
     </div>
     <div class="dbct">
@@ -1177,6 +1185,7 @@
 <script defer src="js/respaldo.js"></script>
 <script defer src="js/historial.js"></script>
 <script defer src="js/edicion.js"></script>
+<script defer src="js/navegacion.js"></script>
 <script defer src="js/autocheck.js"></script>
 <script defer src="js/boot.js"></script>
 </body>

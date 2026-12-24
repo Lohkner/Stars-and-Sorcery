@@ -32,7 +32,7 @@ const STORAGE = {
     version:        'sands_schema_v'
   },
   /* Claves que pasan a IndexedDB (las mismas que usaba localStorage) */
-  GRANDES: ['sands_roster', 'sands_rules', 'sands_rules_ver', 'ss_bg_home', 'ss_bg_app'],
+  GRANDES: ['sands_roster', 'sands_rules', 'sands_rules_ver', 'ss_bg_home', 'ss_bg_app', 'ss_borradores'],
 
   _idb: null,          // conexión abierta, o null si se usa localStorage
   _mem: {},            // copia en memoria de las claves GRANDES
@@ -176,7 +176,28 @@ const STORAGE = {
   deleteChar(name) {
     const roster = this.loadRoster();
     delete roster[String(name)];
+    this.borrarBorrador(name);
     return this.saveRoster(roster);
+  },
+
+  /* ── Borradores: cambios sin guardar, por personaje ────────────
+     { id: { nombre, ts, datos } }. El id es el nombre con el que está en
+     el roster, o «nuevo:<ts>» si aún no se ha guardado nunca. */
+  borradores() {
+    const b = this._obj('ss_borradores');
+    return (b && typeof b === 'object') ? b : {};
+  },
+  guardarBorrador(id, b) {
+    const todos = this.borradores();
+    todos[id] = b;
+    return this._set('ss_borradores', this._idb ? structuredClone(todos) : JSON.stringify(todos));
+  },
+  borrarBorrador(...ids) {
+    const todos = this.borradores();
+    if (!ids.some(id => id in todos)) return;
+    ids.forEach(id => delete todos[id]);
+    if (Object.keys(todos).length) this._set('ss_borradores', this._idb ? todos : JSON.stringify(todos));
+    else this._del('ss_borradores');
   },
 
   /* ── Fondos de pantalla (data-URL) ─────────────────────────── */

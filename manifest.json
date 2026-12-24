@@ -11,10 +11,22 @@
   "theme_color": "#07060a",
   "icons": [
     {
-      "src": "Bind_Pact_Weapon.webp",
-      "sizes": "any",
-      "type": "image/webp",
+      "src": "icons/icono-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "icons/icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icono-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

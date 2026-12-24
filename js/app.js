@@ -92,7 +92,7 @@ const app = {
     this.buildAlignmentPicker();
     this.setupSwipe();
     this._initDiceSwipe();
-    this._setupEscapeKey();
+    this._setupAtajos();
     this._initGrainTexture();
     // Crop wheel zoom (registered once, guarded inside handler)
     const ws = document.getElementById('crop_ws');
@@ -107,6 +107,10 @@ const app = {
     this._initResLongPress();
     this._initAdvFabAutoOcultar();
     this._initUnsavedWatch();
+    // Última oportunidad de poner a salvo la ficha antes de que el sistema
+    // congele o cierre la app.
+    document.addEventListener('visibilitychange', () => { if (document.hidden) this._guardarBorradorYa(); });
+    window.addEventListener('pagehide', () => this._guardarBorradorYa());
 
     // Mark unsaved on manual resource edits (type directly in cur_pv etc.)
     ['cur_pv','cur_adr','cur_ing','cur_carne'].forEach(id => {
@@ -136,6 +140,7 @@ const app = {
         track.style.transform  = 'translateX(0)';
       }
       this.currentPage = 0;
+      this._paginasInertes();
       document.querySelectorAll('.nbtn').forEach((b, i) => b.classList.toggle('active', i === 0));
     }
 
@@ -156,9 +161,11 @@ const app = {
     const hasUnsaved = lbl?.classList.contains('unsaved');
     if (name && hasUnsaved) {
       this._confirm('¿Salir sin guardar?', `"${this._esc(name)}" tiene cambios sin guardar. Se perderán.`, 'Salir', () => {
+        this._descartarBorrador();
         this.renderHome(); this.showScreen('home');
       });
     } else {
+      this._guardarBorradorYa();   // sin nombre no se pregunta: queda recuperable
       this.renderHome(); this.showScreen('home');
     }
   },
@@ -199,11 +206,14 @@ const app = {
   },
 
   loadCharToApp(name) {
-    const roster = STORAGE.loadRoster();
-    const data = roster[name];
+    // Si quedaron cambios sin guardar, se abre con ellos: no se pierden, y
+    // «sin guardar» en la cabecera lo dice.
+    const borrador = STORAGE.borradores()[name];
+    const data = borrador ? borrador.datos : STORAGE.loadRoster()[name];
     if (!data) return;
     this._charLoading = true;
     this.clearCharData();
+    this._borradorId = name;
     // Reset track to page 0 with no transition BEFORE making app-screen visible.
     // This prevents the iOS stacking-context bug where a non-zero translateX
     // on the will-change:transform track shifts position:fixed elements.
@@ -218,7 +228,12 @@ const app = {
     const lbl = document.getElementById('last_saved_lbl');
     if (lbl) { lbl.textContent = ''; lbl.className = 'last-saved'; }
     this._charLoading = false;
-    this.toast(`Cargado: ${this._esc(name)}`, 'ok');
+    if (borrador) {
+      this._markUnsaved();
+      this.toast(`Cambios sin guardar recuperados: ${this._esc(borrador.nombre || 'sin nombre')}`, 'ok');
+    } else {
+      this.toast(`Cargado: ${this._esc(name)}`, 'ok');
+    }
   },
 
   _esc(str) {
@@ -321,6 +336,7 @@ const app = {
       el._swipeCloseHandler = null;
     }
 
+    this._pintarBorradores();
     const roster = STORAGE.loadRoster();
     const keys   = Object.keys(roster);
 
@@ -805,6 +821,11 @@ const app = {
     window.addEventListener('resize',            _reSnap, {passive:true});
     window.addEventListener('orientationchange', _reSnap, {passive:true});
   },
+  /** El teclado no entra en las páginas que están fuera de la pantalla. */
+  _paginasInertes() {
+    document.querySelectorAll('#pages_track > .page').forEach((p, i) => { p.inert = i !== this.currentPage; });
+  },
+
   goToPage(n, snapMs) {
     if (n !== this.currentPage) vibrar(4);
 
@@ -815,6 +836,7 @@ const app = {
     }
 
     this.currentPage = n;
+    this._paginasInertes();
     const w = document.getElementById('pages_wrapper');
     const track = document.getElementById('pages_track');
     const pageW = w ? w.clientWidth : window.innerWidth;
@@ -4171,7 +4193,7 @@ const app = {
     if (countEl) countEl.textContent = items.length;
 
     if (!items.length) {
-      const label = sec === 'tricks' ? 'trucos' : 'conjuros';
+      const label = sec === 'tricks' ? 'trucos' : 'axiomas';
       sumList.innerHTML = `<div class="empty-state"><span class="es-rune">✦</span><span class="es-line">Aún sin ${label}</span><div class="es-hint">El Gestor te espera</div></div>`;
       return;
     }
@@ -4212,6 +4234,7 @@ const app = {
     // Los Trucos no tienen Fuente ni Nivel: sus filtros no pintan nada.
     const filtros = document.getElementById('apt_filters');
     if (filtros) filtros.style.display = sec === 'tricks' ? 'none' : '';
+    this._aptVerSeleccion(false);
     this._modalOpener = document.activeElement;
     const panel   = document.getElementById('apt_panel');
     const title   = document.getElementById('apt_manager_title');
@@ -4224,10 +4247,10 @@ const app = {
       if (icon)   { icon.textContent = '✦'; icon.style.color = 'var(--gold)'; }
       if (typeLbl) typeLbl.textContent = 'Trucos activos del personaje';
     } else {
-      title.textContent = 'Gestor de Conjuros';
-      if (sub)    sub.textContent    = 'Selecciona los conjuros del personaje';
+      title.textContent = 'Gestor de Axiomas';
+      if (sub)    sub.textContent    = 'Selecciona los axiomas del personaje';
       if (icon)   { icon.textContent = '✧'; icon.style.color = 'var(--ice)'; }
-      if (typeLbl) typeLbl.textContent = 'Conjuros activos del personaje';
+      if (typeLbl) typeLbl.textContent = 'Axiomas activos del personaje';
     }
     const srch = document.getElementById('apt_search');
     if (srch) srch.value = '';
@@ -4363,11 +4386,35 @@ const app = {
         ? `${total} disponibles`
         : `${visibles} de ${total}`;
     }
+    const vacio = document.getElementById('apt_vacio');
+    if (vacio) vacio.hidden = !(total && !visibles);
     // Avisos honestos cuando un filtro no puede hacer su trabajo.
     const chipF = document.getElementById('apt_filter_source');
     if (chipF) chipF.disabled = !miFuente;
     const chipR = document.getElementById('apt_filter_reach');
     if (chipR) chipR.disabled = techo === 0;
+  },
+
+  /** Salida de la lista vacía: buscador, chips y Nivel, a cero. */
+  _aptQuitarFiltros() {
+    const b = document.getElementById('apt_search'); if (b) b.value = '';
+    this._aptFilterQuery = '';
+    this._aptLevel = 0;
+    this._aptFilters = { source: false, reach: false };
+    ['apt_filter_source', 'apt_filter_reach'].forEach(id => {
+      const c = document.getElementById(id);
+      if (c) { c.classList.remove('active'); c.setAttribute('aria-pressed', 'false'); }
+    });
+    this._buildAptLevels();
+    this._aptFilter();
+  },
+
+  /** En móvil «Seleccionados» va plegado: la lista es lo que se usa. */
+  _aptVerSeleccion(abrir) {
+    const l = document.getElementById('apt_layout');
+    const on = abrir === undefined ? !l.classList.contains('ver-sel') : abrir;
+    l.classList.toggle('ver-sel', on);
+    document.getElementById('apt_sel_toggle').setAttribute('aria-expanded', String(on));
   },
 
   _aptClearAll() {
@@ -4474,7 +4521,7 @@ const app = {
     const isSel  = allItems.filter(k =>  sel.has(k));
 
     if (!allItems.length) {
-      const label = sec === 'tricks' ? 'trucos' : 'conjuros';
+      const label = sec === 'tricks' ? 'trucos' : 'axiomas';
       availList.innerHTML = `<div class="apt-empty"><p>No hay ${label} en la base de datos.<br>Añádelos en el Editor de Reglas.</p><button class="btn btn-g" style="font-size:var(--fs-md)" onclick="app.closeAptManager();setTimeout(()=>app.openDatabaseEditor(),260)">Editor de Reglas</button></div>`;
     } else {
       notSel.forEach(k => availList.appendChild(makeCard(k, false)));
@@ -4634,7 +4681,7 @@ const app = {
     fc.style.display = 'none';
     fc.classList.remove('animate');
     const src = this.DB[cat] || {};
-    const labels = {descriptors:'Linajes',archetypes:'Arquetipos',backgrounds:'Trasfondos',talents:'Talentos',weapons:'Armas',armors:'Armaduras',shields:'Escudos',spells:'Trucos / Conjuros'};
+    const labels = {descriptors:'Linajes',archetypes:'Arquetipos',backgrounds:'Trasfondos',talents:'Talentos',weapons:'Armas',armors:'Armaduras',shields:'Escudos',spells:'Trucos / Axiomas'};
     const catLabel = labels[cat] || cat;
     // Count items
     let count = 0;
@@ -4915,7 +4962,7 @@ const app = {
       <div style="margin-bottom:6px"><span class="dfl">Nombre</span><input type="text" id="db_name" value="${_e(existing?.name)}"></div>
       <div style="margin-bottom:6px"><span class="dfl">Descripción</span><textarea id="db_txt" style="min-height:60px">${_e(existing?.txt)}</textarea></div>
       <div class="g2" style="gap:6px;margin-bottom:6px">
-        <div><span class="dfl">Tipo</span><select id="db_stype"><option value="spell"${existing?.type==='spell'?' selected':''}>Conjuro</option><option value="trick"${(existing?.type==='trick'||existing?.type==='power')?'selected':''}>Truco</option></select></div>
+        <div><span class="dfl">Tipo</span><select id="db_stype"><option value="spell"${existing?.type==='spell'?' selected':''}>Axioma</option><option value="trick"${(existing?.type==='trick'||existing?.type==='power')?'selected':''}>Truco</option></select></div>
         <div><span class="dfl">Coste</span><input type="text" id="db_cost" value="${_e(existing?.cost)}" placeholder="ej: 2 Ing"></div>
         <div><span class="dfl">Nivel</span><input type="number" id="db_level" value="${existing?.level??0}" min="0" max="10"></div>
         <div><span class="dfl">Fuente</span><input type="text" id="db_source" value="${_e(existing?.source)}" placeholder="ej: pacto"></div>
@@ -5912,6 +5959,7 @@ const app = {
     if (this._charLoading) return;
     const lbl = document.getElementById('last_saved_lbl');
     if (!lbl) return;
+    this._programarBorrador();
     if (lbl.classList.contains('unsaved')) return;   // ya avisado
     /* `fresh` es la marca de «guardado hace un momento» y dura 3,5 s. Antes
        también bloqueaba este aviso, así que cualquier cambio hecho justo
@@ -5919,6 +5967,65 @@ const app = {
     lbl.classList.remove('fresh');
     lbl.classList.add('unsaved');
     lbl.textContent = 'sin guardar';
+  },
+
+  /* ── Borrador automático (v95) ──────────────────────────────────
+     Si el sistema cierra la app con cambios a medias, al volver están.
+     Se escribe al poco de cada cambio y al pasar a segundo plano. No
+     sustituye a «Guardar»: el roster solo cambia cuando el jugador lo pide. */
+  _programarBorrador() {
+    clearTimeout(this._borradorT);
+    this._borradorT = setTimeout(() => this._guardarBorradorYa(), 800);
+  },
+  _guardarBorradorYa() {
+    clearTimeout(this._borradorT);
+    if (this._sinBorradores || !this._charOpen()) return;
+    if (!document.getElementById('last_saved_lbl')?.classList.contains('unsaved')) return;
+    this._borradorId = this._borradorId || 'nuevo:' + Date.now();
+    STORAGE.guardarBorrador(this._borradorId, {
+      nombre: document.getElementById('char_name').value.trim(),
+      ts: Date.now(),
+      datos: this.gatherCharData(),
+    });
+  },
+  /** El jugador salió sin guardar, o ya guardó. */
+  _descartarBorrador(...otros) {
+    clearTimeout(this._borradorT);
+    STORAGE.borrarBorrador(this._borradorId, ...otros);
+    const lbl = document.getElementById('last_saved_lbl');
+    if (lbl?.classList.contains('unsaved')) { lbl.textContent = ''; lbl.className = 'last-saved'; }
+  },
+  /** Avisos del Inicio: qué quedó sin guardar, con Recuperar y Descartar. */
+  _pintarBorradores() {
+    const caja = document.getElementById('home_borradores');
+    if (!caja) return;
+    caja.textContent = '';
+    Object.entries(STORAGE.borradores()).forEach(([id, b]) => {
+      const nombre = b.nombre || 'Personaje sin nombre';
+      const fila = document.createElement('div');
+      fila.className = 'borrador';
+      const txt = document.createElement('div');
+      txt.className = 'borrador-txt';
+      const t1 = document.createElement('strong');
+      t1.textContent = nombre;
+      const t2 = document.createElement('span');
+      t2.textContent = 'Cambios sin guardar · ' + new Date(b.ts).toLocaleString('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
+      txt.append(t1, t2);
+      const boton = (rotulo, clase, fn) => {
+        const x = document.createElement('button');
+        x.type = 'button'; x.className = 'btn ' + clase; x.textContent = rotulo;
+        x.setAttribute('aria-label', `${rotulo} los cambios de ${nombre}`);
+        x.addEventListener('click', fn);
+        return x;
+      };
+      fila.append(txt,
+        boton('Descartar', 'btn-g', () => this._confirm('¿Descartar los cambios?',
+          `Se perderán los cambios sin guardar de "${nombre}".`, 'Descartar', () => {
+            STORAGE.borrarBorrador(id); this.renderHome();
+          })),
+        boton('Recuperar', 'btn-gold', () => { this._tapShield(); this.loadCharToApp(id); }));
+      caja.appendChild(fila);
+    });
   },
 
   /** Un solo sitio del que cuelgan TODOS los controles de la ficha: antes
@@ -5952,6 +6059,8 @@ const app = {
       const ts  = new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit', hour12: false });
       const lbl = document.getElementById('last_saved_lbl');
       if (lbl) {
+        this._descartarBorrador(String(name));
+        this._borradorId = String(name);
         lbl.classList.remove('unsaved');
         lbl.textContent = `guardado ${ts}`;
         lbl.classList.add('fresh');
@@ -6023,6 +6132,7 @@ const app = {
         const lbl = document.getElementById('last_saved_lbl');
         if (lbl) { lbl.textContent = ''; lbl.className = 'last-saved'; }
         this._charLoading = false;
+        this._markUnsaved();   // importado, pero aún no guardado
         this.toast('Personaje importado','ok');
       } catch(err) { this.toast(err.message || 'JSON inválido','err'); }
     };
@@ -6032,6 +6142,10 @@ const app = {
   triggerLoadJSON() { document.getElementById('json_char_input').click(); },
 
   clearCharData() {
+    if (!this._restaurandoFicha) {
+      this._guardarBorradorYa();   // lo que hubiera abierto, a salvo
+      this._borradorId = null;
+    }
     STATS.forEach(s=>{const el=document.getElementById('base_'+s);if(el)el.value=8});
     ['char_name','char_concept','char_notes'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
     const lvlEl=document.getElementById('char_lvl');if(lvlEl)lvlEl.value=1;
@@ -6902,7 +7016,7 @@ const app = {
     document.getElementById('campana_edit_btn').style.display = '';
   },
 
-  _setupEscapeKey() {
+  _setupAtajos() {
     document.addEventListener('keydown', e => {
       // ── Ctrl+S / Cmd+S → save current character ──
       if ((e.ctrlKey || e.metaKey) && e.key === 's') {
@@ -6912,24 +7026,7 @@ const app = {
         return;
       }
 
-      if (e.key !== 'Escape') return;
-
-      // ── Escape → close the top-most open layer ──
-      // 1. Speed dial menu
-      const menu = document.getElementById('sdial_menu');
-      const btn  = document.querySelector('.sdial-btn');
-      if (menu?.classList.contains('open')) {
-        menu.classList.remove('open');
-        btn?.classList.remove('open');
-        btn?.setAttribute('aria-expanded', 'false');
-        return;
-      }
-      // 2. Dice overlay
-      const dice = document.getElementById('dice-overlay');
-      if (dice?.classList.contains('active')) {
-        this.closeDiceOverlay();
-        return;
-      }
+      // Escape vive en js/navegacion.js, junto al botón Atrás.
     });
   },
 
@@ -6986,6 +7083,7 @@ const app = {
       'Eliminar',
       () => {
         STORAGE.deleteChar(name);
+        this._descartarBorrador();
         this.renderHome();
         this.showScreen('home');
         this.toast(`"${this._esc(name)}" eliminado`, 'ok');

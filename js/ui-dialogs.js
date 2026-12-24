@@ -49,6 +49,10 @@ const UI = (() => {
   /** Confirmaciones vivas (abiertas o en su ventana anti-fantasma). */
   const abiertos = new Set();
 
+  /** Las que aún se pueden contestar, en orden (Atrás cancela la última). */
+  const contestables = [];
+  const avisarCapas = () => document.dispatchEvent(new Event('ss:capas'));
+
   /** Etiquetas que activan el estilo destructivo automáticamente. */
   const DANGER_RE = /(eliminar|borrar|resetear|limpiar|sobreescribir|salir)/i;
 
@@ -196,6 +200,8 @@ const UI = (() => {
     const close = (confirmed) => {
       if (settled) return;                    // ejecución única garantizada
       settled = true;
+      contestables.splice(contestables.indexOf(cancelar), 1);
+      avisarCapas();
       haptic(confirmed ? 14 : 8);
 
       // Animación de salida; la tarjeta deja de recibir eventos ya.
@@ -221,6 +227,10 @@ const UI = (() => {
         else onCancel?.();
       }, 0);
     };
+
+    const cancelar = () => close(false);
+    contestables.push(cancelar);
+    avisarCapas();
 
     /* ── Capa 1: activación de los botones ─────────────────────── */
     // pointerup con preventDefault suprime el click sintetizado en la
@@ -315,5 +325,8 @@ const UI = (() => {
   /** ¿Hay alguna confirmación viva? (para el dispatcher [data-action]) */
   const confirmAbierto = () => abiertos.size > 0;
 
-  return { confirm, ghostShield, confirmAbierto, GHOST_CLICK_WINDOW };
+  const vivos = () => contestables.length;
+  const cancelarUltimo = () => contestables[contestables.length - 1]?.();
+
+  return { confirm, ghostShield, confirmAbierto, vivos, cancelarUltimo, GHOST_CLICK_WINDOW };
 })();
