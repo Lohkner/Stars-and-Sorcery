@@ -1,4 +1,18 @@
-# S&S Companion — v96.0
+# S&S Companion — v97.0
+
+## Novedades v97.0 — Manuales Official del 27-12-2026 (Manual v35, Compendio v38, Catálogo v34)
+
+`CACHE_VERSION` sube a `ss-companion-v175` y `RULES_DATA_VERSION` a `v1-official-d27`.
+
+- **Atributos:** el Arreglo Estándar es 14 · 13 · 12 · 11 · 10 · 8, la compra da 20 puntos con máximo 14, y los métodos A y D tiran 3d6 (de 8 a 16, con un 13 asegurado).
+- **Mejora de Atributo en los Niveles 4 y 8:** +2 a uno o +1 a dos. El Hito de Estilo (5 y 9) ya no sube Atributos.
+- **Respiro:** cura 1d10 + Nivel + MOD CON.
+- **Trucos:** 30 nuevos (59 en total) y listas por Fuente al día.
+- **Axiomas de Psiónica:** 20 más, 14 de ellos nuevos. Señor del Clima (Axioma) pasa a Mudar el Cielo. Muchos proyectiles van ahora con tirada de ataque.
+- **Disciplinas psiónicas:** Clarisenciencia, Metacreatividad, Psicometabolismo, Psicoportación, Psicoquinesis y Telepatía, reescritas; todas desde Nivel 1.
+- **Talentos:** Intervención Divina pasa a Auxilio Divino, también en las fichas guardadas. Proyección Astral y Tomar el Control se retiran; las fichas que los tengan conservan su texto.
+- **Desarmado:** 1d4 + MOD, con el Bono de Competencia (antes la app no sumaba ninguno de los dos).
+- **Antorchas:** paquete de 3, cada una con su Ud4.
 
 ## Novedades v96.0 — Temas renovados
 

@@ -57,14 +57,14 @@
 
   /* Métodos de generación — Manual Cap.3. El D reparte en orden estricto,
      así que no admite reasignación; el C no usa pool sino compra. */
-  const ESTANDAR = [15, 14, 13, 12, 10, 8];
+  const ESTANDAR = [14, 13, 12, 11, 10, 8];
   const METODOS = [
-    { id:'B', n:'Arreglo Estándar',       d:'Reparte 15 · 14 · 13 · 12 · 10 · 8.' },
-    { id:'C', n:'Compra de puntos',        d:'Todos a 8 y 24 puntos. Máximo 18.' },
-    { id:'A', n:'4d6, descarta el menor',  d:'Seis tiradas, las repartes tú.' },
-    { id:'D', n:'3d6 en orden',            d:'Seis tiradas en orden. Sin redistribuir.' },
+    { id:'B', n:'Arreglo Estándar',       d:'Reparte 14 · 13 · 12 · 11 · 10 · 8.' },
+    { id:'C', n:'Compra de puntos',        d:'Todos a 8 y 20 puntos. Máximo 14, antes del Linaje.' },
+    { id:'A', n:'3d6 a elegir',            d:'Seis tiradas de 8 a 16, con un 13 o más asegurado. Las repartes tú.' },
+    { id:'D', n:'3d6 en orden',            d:'Las mismas tiradas, en orden y sin redistribuir.' },
   ];
-  const PUNTOS_COMPRA = 24, TOPE_COMPRA = 18;
+  const PUNTOS_COMPRA = 20, TOPE_COMPRA = 14;
 
   let S = null;
   const nuevoEstado = () => ({
@@ -140,13 +140,22 @@
   const sign = v => (v >= 0 ? '+' : '') + v;
   const d6   = () => 1 + Math.floor(Math.random() * 6);
 
+  /* 3d6 seis veces (Manual v35, Cap. 3): se repite lo menor de 8, lo mayor
+     de 16 cuenta como 16 y, si nada llega a 13, el más alto pasa a 13. */
+  function tiradas3d6() {
+    const t = Array.from({ length: 6 }, () => {
+      let v; do { v = d6() + d6() + d6(); } while (v < 8);
+      return Math.min(16, v);
+    });
+    const max = Math.max(...t);
+    if (max < 13) t[t.indexOf(max)] = 13;
+    return t;
+  }
+
   function poolInicial(m) {
     if (m === 'B') return ESTANDAR.slice();
-    if (m === 'A') return Array.from({ length: 6 }, () => {
-      const t = [d6(), d6(), d6(), d6()].sort((a, b) => b - a);
-      return t[0] + t[1] + t[2];
-    }).sort((a, b) => b - a);
-    if (m === 'D') return Array.from({ length: 6 }, () => d6() + d6() + d6());
+    if (m === 'A') return tiradas3d6().sort((a, b) => b - a);
+    if (m === 'D') return tiradas3d6();
     return null;
   }
 
@@ -1449,11 +1458,8 @@
 
     // 5 · Truco de la Fuente que abra la Afinidad. El campo guarda el NOMBRE
     //     y el desplegable del paso ofrece `type === 'trick'`: se usa el mismo
-    //     criterio, o el valor no casaría con ninguna opción. Hoy los 24
-    //     Trucos son un fondo común (`source: "Trucos"`), así que la rama de
-    //     preferencia no llega a activarse y se sortea sobre todos, igual que
-    //     el desplegable; queda escrita por si el Catálogo los reparte por
-    //     Fuente más adelante.
+    //     criterio, o el valor no casaría con ninguna opción. Cada
+    //     Truco lleva en `fuentes` quién puede aprenderlo.
     const fuente = fuenteAfinidad();
     if (fuente) {
       const todos = Object.values(app.DB.spells || {}).filter(x => x.type === 'trick');

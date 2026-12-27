@@ -1977,18 +1977,23 @@ const app = {
     }
 
     if (!wData || uid === 'unarmed') {
+      // Manual v35, Cap. 14: 1d4 + MOD FUE o DES, arma simple (con PB). El
+      // atributo es el mismo para la tirada y para el daño.
+      const m = mods[attr] || 0;
+      const bono = m + prof, txtBono = (bono >= 0 ? '+' : '') + bono;
+      const modStr = m > 0 ? '+' + m : m < 0 ? String(m) : '';
       if (nameEl) nameEl.textContent = 'Desarmado';
-      if (atkEl)  atkEl.textContent = (mods[attr]>=0?'+':'')+mods[attr];
-      if (dmgEl)  dmgEl.textContent = '1d4';
+      if (atkEl)  atkEl.textContent = txtBono;
+      if (dmgEl)  dmgEl.textContent = '1d4' + modStr;
       if (alertEl) alertEl.textContent = '';
       // Mantener la caché de tiradas coherente con lo mostrado: antes este
       // return dejaba el bono del arma ANTERIOR en _weaponAtkData y el botón
       // de ataque tiraba con valores rancios que no coincidían con el texto.
       if (!this._weaponAtkData) this._weaponAtkData = [0, 0];
-      this._weaponAtkData[n-1] = mods[attr] || 0;
-      this._weaponDmgData[n-1] = {formula:'1d4', name:'Desarmado', dmgMod:0, dmgModStr:''};
+      this._weaponAtkData[n-1] = bono;
+      this._weaponDmgData[n-1] = {formula:'1d4' + modStr, name:'Desarmado', dmgMod:m, dmgModStr:modStr};
       this._combat.w[n-1] = { name: 'Desarmado',
-        atk: (mods[attr]>=0?'+':'')+(mods[attr]||0), dmg: '1d4', alert: '' };
+        atk: txtBono, dmg: '1d4' + modStr, alert: '' };
       return;
     }
 

@@ -127,15 +127,16 @@
     } else if (o.pv === 'mitad') {
       // Manual (27-11-2026): «la mitad de tus PV máximos […], redondeando hacia arriba».
       nuevoPv = Math.min(maxPv, curPv + Math.ceil(maxPv / 2));
-    } else if (o.pv === '1d8+con') {
+    } else if (o.pv === '1d10+nivel+con') {
       const modCon = this._statFinal('CON').mod;
-      const d8 = 1 + Math.floor(Math.random() * 8);
-      const cura = Math.max(1, d8 + modCon);      // nunca cura menos de 1
+      const nivel = this._nivel();
+      const d10 = 1 + Math.floor(Math.random() * 10);
+      const cura = Math.max(1, d10 + nivel + modCon);   // nunca cura menos de 1
       nuevoPv = Math.min(maxPv, curPv + cura);
-      parte.push(`1d8+MOD CON = ${d8}${modCon >= 0 ? '+' : ''}${modCon} → ${cura} PV`);
+      parte.push(`1d10+Nivel+MOD CON = ${d10}+${nivel}${modCon >= 0 ? '+' : ''}${modCon} → ${cura} PV`);
     }
     if ($('cur_pv')) $('cur_pv').value = nuevoPv;
-    if (o.pv !== '1d8+con') parte.push(`PV ${nuevoPv}/${maxPv}`);
+    if (o.pv !== '1d10+nivel+con') parte.push(`PV ${nuevoPv}/${maxPv}`);
 
     // Reservas
     if (o.reservas > 0) {

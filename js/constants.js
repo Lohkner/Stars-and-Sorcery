@@ -121,9 +121,11 @@ const TALENT_SLOTS = [0, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7];
 /** Hito narrativo de cada nivel, para avisar al subir. */
 const HITOS_NIVEL = {
   3:  '+1 Talento nuevo',
-  5:  '+1 Talento nuevo · Hito de Estilo (y +1 a un Atributo, opcional)',
+  4:  'Mejora de Atributo: +2 a uno o +1 a dos (máximo 20)',
+  5:  '+1 Talento nuevo · Hito de Estilo',
   7:  '+1 Talento nuevo',
-  9:  '+1 Talento nuevo · Hito de Estilo (y +1 a un Atributo, opcional)',
+  8:  'Mejora de Atributo: +2 a uno o +1 a dos (máximo 20)',
+  9:  '+1 Talento nuevo · Hito de Estilo',
   10: 'Trascendencia',
 };
 
@@ -134,8 +136,8 @@ const HITOS_NIVEL = {
 const DESCANSOS = [
   { id:'respiro',     nombre:'Respiro',                  dur:'10 min',
     coste:'1 Ración',
-    txt:'1d8 + MOD CON en PV y un cuarto de cada Reserva, redondeando arriba.',
-    pv:'1d8+con', reservas:.25 },
+    txt:'1d10 + tu Nivel + MOD CON en PV y un cuarto de cada Reserva, redondeando arriba.',
+    pv:'1d10+nivel+con', reservas:.25 },
   { id:'largo_inseg', nombre:'Descanso Largo — Inseguro', dur:'6 h',
     coste:'1 Ración',
     txt:'Mitad de PV máximos y mitad de cada Reserva, redondeando arriba. No reduce la Fatiga.',
@@ -257,6 +259,11 @@ const TALENT_ID_RENAMES = {
   maestria_de_punteria:        'punteria_precisa',
   tirador_preciso:             'punteria_precisa',
   mente_arcana:                'diseccion_arcana',
+
+  /* ── Compendio v38 (27-12-2026) ─────────────────────────────────
+     Intervención Divina se llama Auxilio Divino. Proyección Astral (ahora
+     un Axioma) y Tomar el Control se retiraron y no tienen equivalente. */
+  intervencion_divina:         'auxilio_divino',
 
   /* Compendio v9 (21-12-2026): el libro del Pacto cambia de nombre y reglas. */
   el_tomo_del_pacto:           'el_grimorio_del_pacto',
