@@ -4485,7 +4485,10 @@ const app = {
       if (s.txt) {
         const desc = document.createElement('div');
         desc.className = 'apt-card__desc';
-        desc.textContent = s.txt.length > 90 ? s.txt.slice(0, 90) + '…' : s.txt;
+        // La línea técnica («Nv 3 · … — ») no cuenta para el recorte: si no,
+        // en los Axiomas con Concentración no se llegaría a leer el efecto.
+        const tope = Math.max(0, s.txt.indexOf(' — ')) + 110;
+        desc.textContent = s.txt.length > tope ? s.txt.slice(0, tope).replace(/\s+\S*$/, '') + '…' : s.txt;
         card.appendChild(desc);
       }
 

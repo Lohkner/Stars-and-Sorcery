@@ -41,11 +41,12 @@
       { v: 'cota_malla',   t: 'Cota de malla — Armadura 3', armor: 'cota_malla' },
       { v: 'cota_escamas', t: 'Cota de escamas — Armadura 2, los Críticos no la deterioran', armor: 'cota_escamas' },
       { v: 'cuero_tachonado', t: 'Cuero tachonado', armor: 'cuero_tachonado' },
+      { v: 'traje_balistico', t: 'Traje balístico, si encaja con el escenario', armor: 'traje_balistico' },
     ], segunda: { etiqueta: 'Además, a elegir', opciones: [
       { v: 'escudo', t: 'Escudo estándar', shield: 'escudo' },
       { v: 'arma2',  t: 'Una segunda arma de tu competencia', armaComp: true },
     ]}},
-    sutil: { etiqueta: 'Además del Cuero tachonado', fijo: { armors: 'cuero_tachonado' }, opciones: [
+    sutil: { etiqueta: 'Además de la armadura', fijo: { armors: 'cuero_tachonado' }, otraArmadura: 'traje_balistico', opciones: [
       { v: 'ganzuas',   t: 'Herramientas de Ladrón con ganzúas', misc: 'ganzuas' },
       { v: 'arma_extra', t: 'Un arma ligera adicional', armaLigera: true },
     ]},
@@ -54,6 +55,9 @@
       { v: 'botiquin', t: 'Un Kit de primeros auxilios', misc: 'kit_primeros_auxilios' },
     ]},
   };
+
+  /** Armadura de partida del Arquetipo, con el cambio que permite el Manual. */
+  const armaduraFija = eq => (S.trajeBal && eq.otraArmadura) || eq.fijo.armors;
 
   /* Métodos de generación — Manual Cap.3. El D reparte en orden estricto,
      así que no admite reasignación; el C no usa pool sino compra. */
@@ -72,7 +76,7 @@
     desc: '', arq: '', bg: '', descPick: [], descExps: [], descTruco: '', descMut: [], descDef: [], descAfinFuente: '',
     arqSkills: [], bgSkills: [], talentos: [], nombre: '', cat: '', q: '',
     savCom: '', savPoco: '', guardAttr: 'DES',
-    armas: [], opcArq: '', armaExtra: '', opcArq2: '', arma2: '', monedas: null,
+    armas: [], opcArq: '', armaExtra: '', opcArq2: '', arma2: '', trajeBal: false, monedas: null,
     armaQ: '', armaF: [], paquete: '',
     descUlt: '', arqUlt: '', bgUlt: '',
     alineamiento: '', retrato: '', pericia: '',
@@ -1001,14 +1005,20 @@
     const arm = el('div', 'wiz-sub');
     arm.appendChild(el('span', 'wiz-lbl', 'Armadura'));
     if (eq && eq.fijo.armors) {
-      const a = app.DB.armors[eq.fijo.armors];
+      // El Versátil puede cambiar el Cuero tachonado por un Traje balístico
+      // si encaja con el escenario (Manual v53, Cap. 6).
+      const a = app.DB.armors[eq.fijo.armors], otra = app.DB.armors[eq.otraArmadura];
       arm.appendChild(tarjeta(a.name, 'Armadura ' + a.rd, a.notes || '',
-        'Fija para tu Arquetipo — no se elige.', true, () => {}));
+        otra ? '' : 'Fija para tu Arquetipo — no se elige.', !otra || !S.trajeBal,
+        () => { if (otra) { S.trajeBal = false; pintar(); } }));
+      if (otra) arm.appendChild(tarjeta(otra.name, 'Armadura ' + otra.rd, otra.notes || '',
+        'Si encaja con el escenario.', S.trajeBal, () => { S.trajeBal = true; pintar(); }));
     }
     if (eq && eq.opciones.some(o => o.armor)) {
       eq.opciones.filter(o => o.armor).forEach(o => {
         const a = app.DB.armors[o.armor];
-        arm.appendChild(tarjeta(a.name, 'Armadura ' + a.rd, a.notes || '', '',
+        arm.appendChild(tarjeta(a.name, 'Armadura ' + a.rd, a.notes || '',
+          o.v === 'traje_balistico' ? 'Si encaja con el escenario.' : '',
           S.opcArq === o.v, () => { S.opcArq = o.v; S.armaExtra = ''; pintar(); }));
       });
     }
@@ -1094,7 +1104,7 @@
     const sub3 = el('div', 'wiz-sub');
     sub3.appendChild(el('span', 'wiz-lbl', 'Incluido para todos'));
     const lista = PAQUETE.map(k => (app.DB.misc[k] || {}).name || k).concat(['Ropa de viaje']);
-    if (eq && eq.fijo.armors)  lista.push(app.DB.armors[eq.fijo.armors].name);
+    if (eq && eq.fijo.armors)  lista.push(app.DB.armors[armaduraFija(eq)].name);
     if (eq && eq.fijo.shields) lista.push(app.DB.shields[eq.fijo.shields].name);
     sub3.appendChild(el('p', 'wiz-hint', lista.join(' · ')));
     b.appendChild(sub3);
@@ -1303,7 +1313,7 @@
     const eq = hayEquipo ? EQUIPO_ARQ[S.arq] : null;
     let armorItem = null, shieldItem = null;
     if (eq) {
-      if (eq.fijo.armors)  armorItem  = meter('armors',  eq.fijo.armors);
+      if (eq.fijo.armors)  armorItem  = meter('armors',  armaduraFija(eq));
       if (eq.fijo.shields) shieldItem = meter('shields', eq.fijo.shields);
       const o = eq.opciones.find(x => x.v === S.opcArq);
       if (o) {
@@ -1518,7 +1528,8 @@
     }
     const eq = EQUIPO_ARQ[S.arq];
     if (eq && eq.opciones.length) {
-      const o = azar(eq.opciones);
+      // El Traje balístico depende del escenario: no se sortea.
+      const o = azar(eq.opciones.filter(x => x.v !== 'traje_balistico'));
       S.opcArq = o.v;
       if (o.armaLigera) {
         const ligeras = Object.entries(app.DB.weapons)

@@ -1,4 +1,16 @@
-# S&S Companion — v97.0
+# S&S Companion — v98.0
+
+## Novedades v98.0 — Manuales Official del 28-12-2026 (Manual v53, Compendio v51, Catálogo v49)
+
+`CACHE_VERSION` sube a `ss-companion-v176` y `RULES_DATA_VERSION` a `v1-official-d28`.
+
+- **Texto de los Axiomas:** el Catálogo ya no resume el efecto en sus tablas, así que cada Axioma lleva el texto de su entrada (sin la línea «Con Esfuerzo»).
+- **Concentración con máximo:** «Concentración, hasta 1 minuto / 10 minutos / 1 hora».
+- **Axiomas nuevos de agua:** 9 nombres (3 Trucos), y varios compartidos ahora con Naturaleza y Pacto. Son 542 entradas.
+- **Talentos nuevos:** Azote de Magos, Cuentas Pendientes y Los Dos Extremos. Son 287.
+- **Armas nuevas:** Espada doble, Sable corto de energía y Sable doble de energía.
+- **Equipo inicial:** el Audaz y el Versátil pueden empezar con Traje balístico.
+- **Mutante:** Deformidad nueva, Punto Débil.
 
 ## Novedades v97.0 — Manuales Official del 27-12-2026 (Manual v35, Compendio v38, Catálogo v34)
 
