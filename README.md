@@ -1,4 +1,15 @@
-# S&S Companion — v98.0
+# S&S Companion — v99.0
+
+## Novedades v99.0 — Manuales Official del 30-12-2026 (Manual v69, Compendio v75, Catálogo v54)
+
+`CACHE_VERSION` sube a `ss-companion-v177` y `RULES_DATA_VERSION` a `v1-official-d29`.
+
+- **Talentos nuevos:** Retribución Arcana, Atadura de Sangre, Estilo Robado, Vista Ciega y Puerta Trasera. Son 292.
+- **Lancero Marcial pasa a llamarse Guardia Real.** Las fichas guardadas lo conservan con el nombre nuevo.
+- **Talentos ajustados:** Surcacielos baja a Nivel 1, y cambian Sangre de Gigante, Manipulación del Poder y otros 12.
+- **Axiomas:** Colmillo de Roca, Embate de Viento y Pulso de la Tierra (Naturaleza); 19 entradas con reglas o texto cambiados. Son 545. Naturaleza gana los Trucos Pedrada y Ola de Fuerza.
+- **Mutante:** mutación nueva Golpes Brutales; Alas pasa a Vuelo y Punto Débil a Defecto Genético (las fichas se traducen solas); el +2 a elección ya no puede ir a CON.
+- **Equipo:** Martillo arrojadizo y Emisor de barrera nuevos; Espada ropera 1d6; Látigo 1d6 con Enredar.
 
 ## Novedades v98.0 — Manuales Official del 28-12-2026 (Manual v53, Compendio v51, Catálogo v49)
 

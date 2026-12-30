@@ -5812,6 +5812,11 @@ const app = {
       out.checks.push({ name: 'desc_mut', value: 'Afinidad Mutante', id: 'desc_mut_afinidad_mutante' });
       sel.desc_afin_fuente = 'Psiónica';
     }
+    /* Mutante (30-12-2026): dos opciones cambian de nombre, y el +2 ya no
+       puede ir a CON (el desplegable queda vacío para elegir otro). */
+    const MUT_RENAMES = { 'Alas': 'Vuelo', 'Punto Débil': 'Defecto Genético' };
+    out.checks = out.checks.map(c => MUT_RENAMES[c.value] && /^desc_(mut|def)$/.test(c.name)
+      ? { ...c, value: MUT_RENAMES[c.value], id: c.name + '_' + slugId(MUT_RENAMES[c.value]) } : c);
     out.selects = sel;
     return out;
   },

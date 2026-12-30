@@ -267,6 +267,9 @@ const TALENT_ID_RENAMES = {
 
   /* Compendio v9 (21-12-2026): el libro del Pacto cambia de nombre y reglas. */
   el_tomo_del_pacto:           'el_grimorio_del_pacto',
+
+  /* Compendio v75 (30-12-2026): mismo Talento, nombre nuevo. */
+  lancero_marcial:             'guardia_real',
 };
 
 /** Trucos renombrados en el Catálogo Official del 02-12-2026. La Afinidad

@@ -122,6 +122,8 @@
   function bonoCorto(txt) {
     if (!txt) return '';
     return String(txt)
+      // «…que no sea CON» (Mutante): el desplegable ya no ofrece ese atributo.
+      .replace(/\s+que no sea [A-Z]{3}/g, '')
       // «+2 a un Atributo y +1 a otro, a elección» (Humano, Medio Elfo, v62)
       .replace(/\+(\d+)\s+a\s+un\s+Atributo\s+y\s+\+(\d+)\s+a\s+otro(?:\s+distinto)?,?\s*a\s+elecci[oó]n/gi, 'Elegir +$1, +$2')
       .replace(/,\s*\+/g, ' · +')
