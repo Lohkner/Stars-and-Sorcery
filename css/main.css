@@ -3666,6 +3666,22 @@ input.pillar-in:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(var(--g
   background:rgba(var(--gold-rgb),.1);
 }
 .wiz-fchip--limpiar{color:var(--dim);border-style:dashed}
+/* No cabe ahora (tres cosas ya elegidas): apagada, pero al tocarla dice por qué. */
+.wiz-opt--no{opacity:.55}
+/* Los tres huecos del equipo inicial: siempre tres filas, para que la lista
+   de abajo no se mueva al añadir. */
+.wiz-huecos{display:flex;flex-direction:column;gap:5px;margin:10px 0}
+.wiz-hueco{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  width:100%;min-height:42px;padding:8px 12px;text-align:left;
+  border-radius:var(--r);background:transparent;
+  border:1px dashed var(--edge-soft);color:var(--dim);
+  font-family:var(--fd);font-size:var(--fs-md);touch-action:manipulation;
+}
+.wiz-hueco.lleno{border:1px solid var(--edge-gold);color:var(--goldb);
+  background:rgba(var(--gold-rgb),.06);cursor:pointer}
+.wiz-hueco-n{min-width:0;overflow-wrap:anywhere}
+.wiz-hueco-x{flex-shrink:0;color:var(--muted)}
 @media(hover:hover){.wiz-fchip:hover{border-color:var(--edge-gold)}}
 @media(prefers-reduced-motion:reduce){.wiz-fchip{transition:none}}
 

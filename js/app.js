@@ -3210,6 +3210,13 @@ const app = {
           out.atoms.push({ kind:'info', raw: part, met:true });
         }
       }
+      // «REQ una mutación» (Mutación Mejorada). En el Asistente se exige; en
+      // la ficha no se bloquea: el Director puede dar mutaciones en juego.
+      else if (/^una mutación$/i.test(part.trim())) {
+        const met = ctx ? !!ctx.mutaciones : true;
+        out.atoms.push({ kind:'info', raw: part, met });
+        if (!met) { out.met = false; out.unmet.push('Una mutación (Linaje Alterado)'); }
+      }
       // Level: "Nivel 5+" / "Nv3+"
       else if ((m = part.match(/\b(?:Nivel|Nv)\.?\s*(\d+)\+?/i))) {
         const need = parseInt(m[1]);
@@ -3651,7 +3658,7 @@ const app = {
       // El tope sale del nivel (TALENT_SLOTS, v57.16): antes era un 3 fijo.
       // El Dominio, la Gracia y el primer Don vienen con su Iniciación.
       const max = this._talentMax();
-      const tras = talentosOcupados([...document.querySelectorAll('input[name="chk_talents_hidden"]')].map(h => h.value).concat(name));
+      const tras = talentosOcupados([...document.querySelectorAll('input[name="chk_talents_hidden"]')].map(h => h.value).concat(name), tieneDonNacimiento());
       if (tras > max && tras > count) {
         this.toast(`Al Nivel ${this._nivel()} puedes elegir ${max} talentos.`, 'err');
         chk.checked = false; return;

@@ -29,41 +29,19 @@
   const MINUTOS = ['5 min','5 min','3 min','5 min','10 min','5 min','5 min'];
   const ULTIMO  = PASOS.length - 1;
 
-  /* Paquete de equipo inicial — Manual Cap.6. Lo mismo para todos, más una
-     elección por Arquetipo. Las claves son las de DEFAULT_DB. */
+  /* Equipo inicial — Manual v103, Cap. 6. El básico es igual para todos;
+     después se eligen TRES cosas de la lista (se pueden repetir) o ninguna,
+     y entonces son 150 cr más para comprar. Las claves son las de DEFAULT_DB. */
   const PAQUETE = ['morral', 'raciones', 'antorchas', 'cantimplora', 'cuerda'];
   const MONEDAS = { audaz: 5, sutil: 4, sagaz: 3 };   // Nd6 × 10 cr
-  const EQUIPO_ARQ = {
-    // Manual (12-11-2026): «una armadura (Cota de malla, Cota de escamas o
-    // Cuero tachonado) y, a elegir, un Escudo estándar o una segunda arma de
-    // su competencia». Hasta entonces el escudo venía fijo.
-    audaz: { etiqueta: 'Armadura inicial', fijo: {}, opciones: [
-      { v: 'cota_malla',   t: 'Cota de malla — Armadura 3', armor: 'cota_malla' },
-      { v: 'cota_escamas', t: 'Cota de escamas — Armadura 2, los Críticos no la deterioran', armor: 'cota_escamas' },
-      { v: 'cuero_tachonado', t: 'Cuero tachonado', armor: 'cuero_tachonado' },
-      { v: 'traje_balistico', t: 'Traje balístico, si encaja con el escenario', armor: 'traje_balistico' },
-    ], segunda: { etiqueta: 'Además, a elegir', opciones: [
-      { v: 'escudo', t: 'Escudo estándar', shield: 'escudo' },
-      { v: 'arma2',  t: 'Una segunda arma de tu competencia', armaComp: true },
-    ]}},
-    sutil: { etiqueta: 'Además de la armadura', fijo: { armors: 'cuero_tachonado' }, otraArmadura: 'traje_balistico', opciones: [
-      { v: 'ganzuas',   t: 'Herramientas de Ladrón con ganzúas', misc: 'ganzuas' },
-      { v: 'arma_extra', t: 'Un arma ligera adicional', armaLigera: true },
-    ]},
-    sagaz: { etiqueta: 'Tu apoyo de partida', fijo: {}, opciones: [
-      { v: 'foco', t: 'Un Foco Desalineado, si el Director usa Focos en su mundo — realinearlo es tu primera misión personal', custom: 'Foco Desalineado' },
-      { v: 'botiquin', t: 'Un Kit de primeros auxilios', misc: 'kit_primeros_auxilios' },
-    ]},
-  };
-
-  /** Armadura de partida del Arquetipo, con el cambio que permite el Manual. */
-  const armaduraFija = eq => (S.trajeBal && eq.otraArmadura) || eq.fijo.armors;
+  const N_COSAS = 3, CR_COMPRA = 150, CR_COSA = 50;
+  const TOPE_ARMADURA = 75, TOPE_OBJETO = 50, TOPE_AVANZADA = 200;
 
   /* Métodos de generación — Manual Cap.3. El D reparte en orden estricto,
      así que no admite reasignación; el C no usa pool sino compra. */
   const ESTANDAR = [14, 13, 12, 11, 10, 8];
   const METODOS = [
-    { id:'B', n:'Arreglo Estándar',       d:'Reparte 14 · 13 · 12 · 11 · 10 · 8.' },
+    { id:'B', n:'Arreglo Estándar',       d:'Recomendado para empezar. Reparte 14 · 13 · 12 · 11 · 10 · 8.' },
     { id:'C', n:'Compra de puntos',        d:'Todos a 8 y 20 puntos. Máximo 14, antes del Linaje.' },
     { id:'A', n:'3d6 a elegir',            d:'Seis tiradas de 8 a 16, con un 13 o más asegurado. Las repartes tú.' },
     { id:'D', n:'3d6 en orden',            d:'Las mismas tiradas, en orden y sin redistribuir.' },
@@ -73,10 +51,10 @@
   let S = null;
   const nuevoEstado = () => ({
     paso: 0, metodo: 'B', pool: ESTANDAR.slice(), pick: null, asign: {},
-    desc: '', arq: '', bg: '', descPick: [], descExps: [], descTruco: '', descMut: [], descDef: [], descAfinFuente: '',
+    desc: '', arq: '', bg: '', descPick: [], descExps: [], descTruco: '', descMut: [], descDef: [], descAfinFuente: '', descMutAttr: '',
     arqSkills: [], bgSkills: [], talentos: [], nombre: '', cat: '', q: '',
     savCom: '', savPoco: '', guardAttr: 'DES',
-    armas: [], opcArq: '', armaExtra: '', opcArq2: '', arma2: '', trajeBal: false, monedas: null,
+    cosas: [], comprar: false, eqCat: 'weapons', eqTodo: false, monedas: null,
     armaQ: '', armaF: [], paquete: '',
     descUlt: '', arqUlt: '', bgUlt: '',
     alineamiento: '', retrato: '', pericia: '',
@@ -322,7 +300,7 @@
         sub = '◇ Puede abrir ' + d.afinidadMutacion.fuentes.join(', ') + ' con la mutación ' + d.afinidadMutacion.opcion;
       b.appendChild(tarjeta(d.name, bonoCorto(d.bonus), d.txt || '', sub, S.desc === k,
         () => alternar('desc', k, () => {
-          S.descPick = []; S.descExps = []; S.descTruco = ''; S.descMut = []; S.descDef = []; S.descAfinFuente = '';
+          S.descPick = []; S.descExps = []; S.descTruco = ''; S.descMut = []; S.descDef = []; S.descAfinFuente = ''; S.descMutAttr = '';
         })));
       // Las elecciones del Linaje cuelgan de SU tarjeta, igual que las
       // habilidades del Arquetipo y del Trasfondo: al fondo de once linajes
@@ -335,21 +313,33 @@
       paréntesis: «Historia / Religión» lleva uno en su propio nombre. */
   const partirOpciones = t => String(t || '').split(/ \/ (?![^()]*\))/).map(o => o.trim()).filter(Boolean);
 
-  /* Mutaciones del Mutante: Potencial 3, más 1 por Deformidad (hasta dos). */
+  /* Mutaciones del Alterado: Potencial 3, más lo que dé cada Deformidad
+     (hasta dos) y nunca más de 6. La cuenta es la de origen.js. */
   function potencialMut(m) {
     const coste = n => (m.opciones.find(o => o[0] === n) || [0, 0])[1];
-    const total = (m.potencial || 0) + S.descDef.length;
+    const total = app._potencialTotal(m, S.descDef);
     const gastado = S.descMut.reduce((t, n) => t + coste(n), 0);
     return { total, gastado, libre: total - gastado, coste };
   }
   function wizMutaciones(m) {
     const caja = el('div', 'mut-wrap mut-wrap--wiz');
     const p = potencialMut(m);
+    if (m.atributos) {
+      // «Tus mutaciones usan el mismo atributo, que eliges al crear el personaje.»
+      caja.appendChild(el('span', 'wiz-lbl', 'Atributo de tus mutaciones (CD y ataques)'));
+      const s = el('select');
+      s.setAttribute('aria-label', 'Atributo de tus mutaciones');
+      s.appendChild(new Option('— Elegir —', ''));
+      m.atributos.forEach(a => s.appendChild(new Option(ATTR_N[a], a)));
+      s.value = S.descMutAttr;
+      s.onchange = () => { S.descMutAttr = s.value; pintar(); };
+      caja.appendChild(s);
+    }
     caja.appendChild(el('span', 'wiz-lbl', `Mutaciones — Potencial ${p.gastado} de ${p.total}`));
     const fila = (arr, lista, esDef) => arr.forEach(([n, c, t]) => {
       const sel = lista.includes(n);
       const cabe = esDef
-        ? (sel ? p.libre >= 1 : S.descDef.length < (m.maxDeformidades ?? 2))
+        ? (sel ? app._potencialTotal(m, S.descDef.filter(x => x !== n)) >= p.gastado : S.descDef.length < (m.maxDeformidades ?? 2))
         : (sel || p.coste(n) <= p.libre);
       const b = el('button', 'mut-op mut-op--wiz' + (sel ? ' sel' : '') + (cabe ? '' : ' is-off'));
       b.type = 'button';
@@ -375,7 +365,7 @@
       s.onchange = () => { S.descAfinFuente = s.value; pintar(); };
       caja.appendChild(s);
     }
-    caja.appendChild(el('span', 'wiz-lbl', `Deformidades — hasta ${m.maxDeformidades ?? 2}, +1 de Potencial cada una`));
+    caja.appendChild(el('span', 'wiz-lbl', `Deformidades — hasta ${m.maxDeformidades ?? 2}, dan Potencial (máximo ${m.maxPotencial ?? 6} en total)`));
     fila(m.deformidades || [], S.descDef, true);
     return caja;
   }
@@ -578,9 +568,16 @@
       afinidad: fuenteAfinidad(),
       talentos: S.talentos,
       habilidades: habilidadesBorrador(),
+      mutaciones: S.descMut.length,
     };
     try { return fn(); } finally { app._wizCtx = null; }
   }
+  /** ¿Tiene la mutación Don de Nacimiento? Uno de sus cuatro Talentos no
+      ocupa espacio (constants.js). */
+  const nacido = () => S.descMut.includes(DON_NACIMIENTO);
+  const ocupadosPor = nombres => talentosOcupados(nombres, nacido());
+  const talentosNacer = () => Object.values(app.DB.talents).flat()
+    .filter(t => TALENTOS_NACIMIENTO.includes(t.name) && requisitosOk(t.req));
   const requisitosOk = req => conContexto(() => app._parseTalentReq(req).met);
   /* La lista vive en su propio contenedor y se refresca sola: si repintase
      todo el paso, el buscador perdería el foco a cada tecla y la página
@@ -611,7 +608,7 @@
           host.appendChild(tarjeta(t.name, on ? '✓ elegido' : c, t.linea || t.desc || '',
             t.grades?.[0] ? 'G1: ' + t.grades[0].d.split('\n')[0] : '', on, () => {
               if (on) S.talentos = S.talentos.filter(x => x.name !== t.name);
-              else if (talentosOcupados(S.talentos.map(x => x.name).concat(t.name)) <= 3)
+              else if (ocupadosPor(S.talentos.map(x => x.name).concat(t.name)) <= 3)
                 S.talentos.push({ name: t.name, id: t.id || '', desc: t.desc || '' });
               pintarListaTalentos();   // solo la lista: no se mueve el scroll
               pie();
@@ -713,6 +710,8 @@
   function pasoTalentos(b) {
     b.appendChild(el('p', 'wiz-hint',
       'Elige 3. Solo salen los que puedes tomar ahora, con tus atributos y a Nivel 1.'));
+    if (nacido()) b.appendChild(el('p', 'wiz-hint', 'Por tu Don de Nacimiento tomas además uno de estos, que no cuenta entre los 3: '
+      + (talentosNacer().map(t => t.name).join(' · ') || 'no cumples el requisito de ninguno; cambia esa mutación o tus atributos') + '.'));
     pintarPaquetes(b);
     const seg = el('div'); seg.id = 'wiz_tal_seg';
     b.appendChild(seg);
@@ -864,28 +863,76 @@
   }
 
   /* ── Paso 7 · Equipo ──────────────────────────────────────────── */
-  /* «1 arma de su competencia (o 2 armas simples)» — Manual Cap.6. La
-     competencia sale del Arquetipo: el Audaz las lleva todas, el Sagaz solo
-     simples, y el Versátil ligeras más una mediana a elección. */
+  /* La competencia sale del Arquetipo: el Audaz las lleva todas, el Sagaz solo
+     simples, y el Versátil ligeras más una mediana a elección. Quien la tenga
+     por otra vía (un Linaje, un Talento) abre la lista entera con un toque. */
   const esSimple  = w => /simple/i.test(w.notes || '');
   const esLigera  = w => w.type === 'light';
 
+  const esAvanzada = w => /magitec/i.test(w.notes || '');
+  /** Coste en cr escrito en `notes` («Magitec · … · 200 cr», «75 cr · …»). */
+  const costeDe = x => {
+    const m = /(\d[\d.,]*)\s*cr\b/.exec(x.notes || '');
+    return m ? parseFloat(m[1].replace(/\./g, '').replace(',', '.')) : null;
+  };
+
   function armasPermitidas() {
     const k = S.arq;
+    const todas = k === 'audaz' || S.eqTodo || S.descExps.includes('Entrenamiento Marcial');
     return Object.entries(app.DB.weapons || {})
-      .filter(([id, w]) => id !== 'desarmado')
+      .filter(([id, w]) => id !== 'desarmado' && !(esAvanzada(w) && costeDe(w) > TOPE_AVANZADA))
       // Las armas de área (lanzagranadas, lanzacohetes) se ganan en juego,
       // no al crear el personaje (Manual, Armas avanzadas).
       .filter(([, w]) => !/se gana en juego/i.test(w.notes || ''))
       .filter(([, w]) => {
-        if (k === 'audaz') return true;
+        if (todas) return true;
         if (k === 'sagaz') return esSimple(w);
         // Versátil: ligeras y una mediana, que es cualquier marcial que no
         // sea Ligera ni Pesada (Manual, Apéndice A).
         return esLigera(w) || !tieneProp(w, 'Pesada');
       });
   }
-  const topeArmas = () => S.armas.length && esSimple(app.DB.weapons[S.armas[0]]) ? 2 : 1;
+  /** Armaduras de hasta 75 cr con competencia. */
+  function armadurasPermitidas() {
+    const prof = app.DB.archetypes[S.arq]?.armorProf || [];
+    return Object.entries(app.DB.armors || {}).filter(([, a]) => {
+      const c = costeDe(a);
+      return a.type !== 'none' && c != null && c <= TOPE_ARMADURA && (S.eqTodo || prof.includes(a.type));
+    });
+  }
+  /** Kits, herramientas y objetos de hasta 50 cr. Fuera lo que ya trae el
+      equipo básico y lo que hace daño de área, que se gana en juego. Un
+      paquete («×3») que pase del tope se lleva con las unidades que quepan. */
+  function objetosPermitidos() {
+    return Object.entries(app.DB.misc || {}).filter(([id, o]) => {
+      const c = costeDe(o);
+      return c != null && c <= TOPE_OBJETO && !PAQUETE.includes(id) && !MONTURAS.includes(id)
+        && !/^(granada|modulo|componentes|dron|mina|cohete)|^aceite$/.test(id);
+    }).map(([id, o]) => {
+      const m = /\(×(\d+)\)/.exec(o.name);
+      if (!m || !/^[\d.,]+ cr cada/.test(o.notes || '')) return [id, o, null];
+      const n = Math.min(+m[1], Math.floor(TOPE_OBJETO / costeDe(o)));
+      return [id, o, o.name.replace(m[0], n > 1 ? `(×${n})` : '').trim()];
+    });
+  }
+  const MONTURAS = ['mula', 'caballo_monta'];
+
+  /* Una «cosa» es {t, k}: t = weapons · armors · shields · misc · foco · cr */
+  const esPareja = k => { const w = app.DB.weapons[k]; return tieneProp(w, 'Ligera') && !esAvanzada(w); };
+  function nombreCosa(c) {
+    if (c.t === 'cr') return `${CR_COSA} cr más`;
+    if (c.t === 'foco') return 'Foco Desalineado';
+    const n = c.n || app.DB[c.t]?.[c.k]?.name || c.k;
+    return c.t === 'weapons' && esPareja(c.k) ? `${n} (pareja)` : n;
+  }
+  /** Por qué no se puede añadir, o ''. */
+  function pegaCosa(c) {
+    if (S.comprar) return 'Has elegido comprar';
+    if (S.cosas.length >= N_COSAS) return 'Ya tienes tus tres cosas';
+    if (c.t === 'weapons' && esAvanzada(app.DB.weapons[c.k])
+        && S.cosas.some(x => x.t === 'weapons' && esAvanzada(app.DB.weapons[x.k]))) return 'Solo un arma avanzada';
+    return '';
+  }
 
   /* Las propiedades de un arma viven dentro de `notes`, separadas por «·»
      («Marcial · Versátil (2 manos: 1d10) · Cortante»). La lista es curada
@@ -917,32 +964,14 @@
     host.textContent = '';
     const lista = armasFiltradas();
     lista.forEach(([id, w]) => {
-      const on = S.armas.includes(id);
-      const lleno = !on && S.armas.length >= topeArmas();
-      const card = tarjeta(w.name, w.dmg, w.notes || '', '', on, () => {
-        if (on) S.armas = S.armas.filter(x => x !== id);
-        else if (!lleno) S.armas.push(id);
-        // Solo la lista y el pie: repintar el paso entero le quitaría el
-        // foco al buscador y mandaría la vista arriba.
-        pintarListaArmas();
-        pintarChipsArmas();
-        pie();
-      });
-      if (lleno) card.disabled = true;
+      const card = tarjetaCosa({ t: 'weapons', k: id }, w.dmg, w.notes || '',
+        w.type === 'ranged' ? 'Viene con su munición.' : '');
       host.appendChild(card);
     });
     if (!lista.length) host.appendChild(el('p', 'wiz-hint',
       'Ninguna arma de tu competencia cumple esos filtros.'));
     const cuenta = document.getElementById('wiz_arm_count');
     if (cuenta) cuenta.textContent = `${lista.length} de ${armasPermitidas().length}`;
-    const lbl = document.getElementById('wiz_arm_lbl');
-    if (lbl) lbl.textContent = etiquetaArmas();
-  }
-
-  function etiquetaArmas() {
-    const dos = S.armas.length === 1 && esSimple(app.DB.weapons[S.armas[0]]);
-    return dos ? 'Arma — has elegido una simple, puedes llevar una segunda'
-               : `Arma de tu competencia (${S.armas.length} de ${topeArmas()})`;
   }
 
   function pintarChipsArmas() {
@@ -973,124 +1002,125 @@
     }
   }
 
+  /** Tarjeta que AÑADE una cosa. Se puede repetir, así que tocarla otra vez
+      suma otra; se quitan arriba, en sus tres huecos. */
+  function tarjetaCosa(c, etq, texto, sub) {
+    const n = S.cosas.filter(x => x.t === c.t && x.k === c.k).length;
+    const pega = pegaCosa(c);
+    const card = tarjeta(nombreCosa(c), (n ? (n > 1 ? `✓ ×${n} · ` : '✓ ') : '') + (etq || ''), texto, sub, !!n, () => {
+      const no = pegaCosa(c);
+      if (no) { app.toast(no + (S.cosas.length >= N_COSAS ? '. Quita una arriba para cambiarla.' : '.'), 'info'); return; }
+      S.cosas.push(c);
+      pintar();
+    });
+    if (pega && !n) card.classList.add('wiz-opt--no');
+    return card;
+  }
+
+  function pintarCategoria(b, arq) {
+    const host = el('div', 'wiz-sub');
+    b.appendChild(host);
+    // Solo armas y armaduras piden competencia.
+    if ((S.eqCat === 'weapons' || S.eqCat === 'armors') && S.arq !== 'audaz') {
+      const c = el('button', 'wiz-fchip' + (S.eqTodo ? ' on' : ''), 'Tengo otra competencia (Linaje o Talento)');
+      c.type = 'button'; c.setAttribute('aria-pressed', String(S.eqTodo));
+      c.onclick = () => { S.eqTodo = !S.eqTodo; pintar(); };
+      host.appendChild(c);
+    }
+    if (S.eqCat === 'weapons') {
+      // Con buscador y filtros: bajar la lista entera para comparar dos
+      // dagas no es elegir, es hojear.
+      host.appendChild(el('p', 'wiz-hint', 'Un arma con la que tengas competencia, o una pareja igual si es Ligera. Un arma avanzada, solo una y si encaja con el escenario y el Director.'));
+      const busca = el('input');
+      busca.type = 'search';
+      busca.placeholder = 'Buscar arma por nombre o propiedad…';
+      busca.value = S.armaQ; busca.className = 'wiz-buscar';
+      busca.addEventListener('input', () => { S.armaQ = busca.value; pintarListaArmas(); });
+      host.appendChild(busca);
+      const chips = el('div', 'wiz-chips'); chips.id = 'wiz_arm_chips';
+      host.appendChild(chips);
+      const cuenta = el('span', 'wiz-cuenta'); cuenta.id = 'wiz_arm_count';
+      host.appendChild(cuenta);
+      const listaArm = el('div'); listaArm.id = 'wiz_arm_list';
+      host.appendChild(listaArm);
+      pintarChipsArmas();
+      pintarListaArmas();
+    } else if (S.eqCat === 'armors') {
+      const arm = armadurasPermitidas();
+      host.appendChild(el('p', 'wiz-hint', arm.length
+        ? `Una armadura de hasta ${TOPE_ARMADURA} cr con la que tengas competencia, o un Escudo estándar.`
+        : (arq.name || 'Tu Arquetipo') + ' no tiene competencia con armadura: llevarla da Desventaja al atacar.'));
+      arm.sort((x, y) => y[1].rd - x[1].rd).forEach(([id, a]) =>
+        host.appendChild(tarjetaCosa({ t: 'armors', k: id }, 'Armadura ' + a.rd, a.notes || '', '')));
+      const s = app.DB.shields.escudo;
+      host.appendChild(tarjetaCosa({ t: 'shields', k: 'escudo' }, '+' + s.guardia + ' Guardia', s.notes || '',
+        S.arq === 'audaz' || S.eqTodo ? '' : 'Sin un Talento que te dé competencia con escudos, no suma a la Guardia ni al Bloqueo.'));
+    } else if (S.eqCat === 'misc') {
+      host.appendChild(el('p', 'wiz-hint', `Un kit, una herramienta u otro objeto de hasta ${TOPE_OBJETO} cr.`));
+      objetosPermitidos().forEach(([id, o, n]) =>
+        host.appendChild(tarjetaCosa(n ? { t: 'misc', k: id, n } : { t: 'misc', k: id }, '', o.notes || '', '')));
+    } else {
+      MONTURAS.forEach(id => host.appendChild(tarjetaCosa({ t: 'misc', k: id }, '', app.DB.misc[id].notes || '', '')));
+      host.appendChild(tarjetaCosa({ t: 'foco' }, '', 'Si el Director usa Focos en su mundo. Realinearlo es tu primera misión personal.', ''));
+      host.appendChild(tarjetaCosa({ t: 'cr' }, `+${CR_COSA} cr`, 'Para gastar ahora o guardar.', ''));
+    }
+  }
+
+  /** Créditos que suman las elecciones a los de la tirada. */
+  const extraCr = () => S.comprar ? CR_COMPRA : CR_COSA * S.cosas.filter(c => c.t === 'cr').length;
+
+  const EQ_CATS = [['weapons', 'Arma'], ['armors', 'Armadura y escudo'], ['misc', 'Objeto'], ['otros', 'Montura y más']];
+
   function pasoEquipo(b) {
     const arq = app.DB.archetypes[S.arq] || {};
-    b.appendChild(el('p', 'wiz-hint',
-      'Con lo que sales por la puerta. El equipo pesado —Coraza, Placas— se gana en juego. Las armas avanzadas se eligen si encajan con tu concepto, el escenario y el Director.'));
 
-    // 1 · Armas. Con buscador y filtros: la lista completa son 31 entradas
-    //     y bajarla entera para comparar dos dagas no es elegir, es hojear.
-    const lbl = el('span', 'wiz-lbl', etiquetaArmas());
-    lbl.id = 'wiz_arm_lbl';
-    b.appendChild(lbl);
+    // 1 · Lo que llevan todos, sin elección
+    b.appendChild(el('p', 'wiz-hint', 'Equipo básico, para todos: '
+      + PAQUETE.map(k => (app.DB.misc[k] || {}).name || k).concat(['Ropa de viaje']).join(' · ')
+      + '. Más el kit de tu Trasfondo.'));
 
-    const busca = el('input');
-    busca.type = 'search';
-    busca.placeholder = 'Buscar arma por nombre o propiedad…';
-    busca.value = S.armaQ; busca.className = 'wiz-buscar';
-    busca.addEventListener('input', () => { S.armaQ = busca.value; pintarListaArmas(); });
-    b.appendChild(busca);
+    // 2 · Tres cosas, o 150 cr
+    b.appendChild(tarjeta('Elige tres cosas', S.comprar ? '' : `${S.cosas.length} de ${N_COSAS}`,
+      'Las que llevaría tu personaje. Puedes repetir.', '', !S.comprar, () => { S.comprar = false; pintar(); }));
+    b.appendChild(tarjeta('Cómpralo tú', `+${CR_COMPRA} cr`,
+      'No eliges nada y compras lo que quieras con tus créditos, ya en la ficha (pestaña Equipo). Corazas, Placas y lo que hace daño de área se ganan en juego.',
+      '', S.comprar, () => { S.comprar = true; pintar(); }));
 
-    const chips = el('div', 'wiz-chips'); chips.id = 'wiz_arm_chips';
-    b.appendChild(chips);
-    const cuenta = el('span', 'wiz-cuenta'); cuenta.id = 'wiz_arm_count';
-    b.appendChild(cuenta);
-    const listaArm = el('div'); listaArm.id = 'wiz_arm_list';
-    b.appendChild(listaArm);
-    pintarChipsArmas();
-    pintarListaArmas();
-
-    // 2 · Armadura. Se nombra SIEMPRE, aunque el Arquetipo no dé a elegir:
-    //     antes el Sagaz no veía la palabra «armadura» por ninguna parte y
-    //     parecía que faltaba el control, cuando la regla es que no lleva.
-    const eq = EQUIPO_ARQ[S.arq];
-    const arm = el('div', 'wiz-sub');
-    arm.appendChild(el('span', 'wiz-lbl', 'Armadura'));
-    if (eq && eq.fijo.armors) {
-      // El Versátil puede cambiar el Cuero tachonado por un Traje balístico
-      // si encaja con el escenario (Manual v53, Cap. 6).
-      const a = app.DB.armors[eq.fijo.armors], otra = app.DB.armors[eq.otraArmadura];
-      arm.appendChild(tarjeta(a.name, 'Armadura ' + a.rd, a.notes || '',
-        otra ? '' : 'Fija para tu Arquetipo — no se elige.', !otra || !S.trajeBal,
-        () => { if (otra) { S.trajeBal = false; pintar(); } }));
-      if (otra) arm.appendChild(tarjeta(otra.name, 'Armadura ' + otra.rd, otra.notes || '',
-        'Si encaja con el escenario.', S.trajeBal, () => { S.trajeBal = true; pintar(); }));
-    }
-    if (eq && eq.opciones.some(o => o.armor)) {
-      eq.opciones.filter(o => o.armor).forEach(o => {
-        const a = app.DB.armors[o.armor];
-        arm.appendChild(tarjeta(a.name, 'Armadura ' + a.rd, a.notes || '',
-          o.v === 'traje_balistico' ? 'Si encaja con el escenario.' : '',
-          S.opcArq === o.v, () => { S.opcArq = o.v; S.armaExtra = ''; pintar(); }));
-      });
-    }
-    if (!eq || (!eq.fijo.armors && !eq.opciones.some(o => o.armor))) {
-      arm.appendChild(el('p', 'wiz-hint',
-        (arq.name || 'Tu Arquetipo') + ' no tiene competencia con armadura y empieza sin ella. '
-        + 'Podrás llevarla más adelante con los Talentos que la otorguen.'));
-    }
-    if (eq && eq.fijo.shields) {
-      const s = app.DB.shields[eq.fijo.shields];
-      arm.appendChild(el('span', 'wiz-lbl', 'Escudo'));
-      arm.appendChild(tarjeta(s.name, '+' + s.guardia + ' Guardia', s.notes || '',
-        'Incluido para tu Arquetipo.', true, () => {}));
-    }
-    b.appendChild(arm);
-
-    // 3 · Elección propia del Arquetipo que no sea de armadura
-    if (eq && eq.opciones.some(o => !o.armor)) {
-      const sub = el('div', 'wiz-sub');
-      sub.appendChild(el('span', 'wiz-lbl', eq.etiqueta));
-      // Las de armadura ya se han pintado arriba, en su propio bloque.
-      eq.opciones.filter(o => !o.armor).forEach(o => {
-        sub.appendChild(tarjeta(o.t.split(' — ')[0], '', o.t.split(' — ')[1] || '', '',
-          S.opcArq === o.v, () => { S.opcArq = o.v; S.armaExtra = ''; pintar(); }));
-      });
-      // «un arma ligera adicional» del Versátil: hay que decir cuál.
-      if (S.opcArq === 'arma_extra') {
-        sub.appendChild(el('span', 'wiz-lbl', 'Arma ligera adicional'));
-        const s = el('select');
-        s.appendChild(new Option('— Elegir —', ''));
-        Object.entries(app.DB.weapons).filter(([id, w]) => id !== 'desarmado' && esLigera(w))
-          .forEach(([id, w]) => s.appendChild(new Option(`${w.name} (${w.dmg})`, id)));
-        s.value = S.armaExtra;
-        s.onchange = () => { S.armaExtra = s.value; pie(); };
-        sub.appendChild(s);
+    if (!S.comprar) {
+      // Siempre tres huecos: la lista de abajo no se mueve al añadir.
+      const huecos = el('div', 'wiz-huecos');
+      for (let i = 0; i < N_COSAS; i++) {
+        const c = S.cosas[i];
+        const h = el('button', 'wiz-hueco' + (c ? ' lleno' : ''));
+        h.type = 'button';
+        h.appendChild(el('span', 'wiz-hueco-n', c ? nombreCosa(c) : `Cosa ${i + 1}`));
+        h.appendChild(el('span', 'wiz-hueco-x', c ? '✕' : '—'));
+        if (c) { h.setAttribute('aria-label', 'Quitar ' + nombreCosa(c)); h.onclick = () => { S.cosas.splice(i, 1); pintar(); }; }
+        else h.disabled = true;
+        huecos.appendChild(h);
       }
-      b.appendChild(sub);
-    }
+      b.appendChild(huecos);
 
-    // 3b · Segunda elección del Arquetipo (el Audaz: Escudo o segunda arma)
-    if (eq && eq.segunda) {
-      const sub = el('div', 'wiz-sub');
-      sub.appendChild(el('span', 'wiz-lbl', eq.segunda.etiqueta));
-      eq.segunda.opciones.forEach(o => {
-        let etq = '', txt = '';
-        if (o.shield) { const sh = app.DB.shields[o.shield]; etq = '+' + sh.guardia + ' Guardia'; txt = sh.notes || ''; }
-        sub.appendChild(tarjeta(o.shield ? app.DB.shields[o.shield].name : o.t, etq, txt, '',
-          S.opcArq2 === o.v, () => { S.opcArq2 = o.v; S.arma2 = ''; pintar(); }));
+      const cats = el('div', 'wiz-chips');
+      EQ_CATS.forEach(([id, n]) => {
+        const c = el('button', 'wiz-fchip' + (S.eqCat === id ? ' on' : ''), n);
+        c.type = 'button'; c.setAttribute('aria-pressed', String(S.eqCat === id));
+        c.onclick = () => { S.eqCat = id; pintar(); };
+        cats.appendChild(c);
       });
-      if (S.opcArq2 === 'arma2') {
-        sub.appendChild(el('span', 'wiz-lbl', 'Segunda arma'));
-        const s = el('select');
-        s.appendChild(new Option('— Elegir —', ''));
-        armasPermitidas().forEach(([id, w]) => s.appendChild(new Option(`${w.name} (${w.dmg})`, id)));
-        s.value = S.arma2;
-        s.onchange = () => { S.arma2 = s.value; pie(); };
-        sub.appendChild(s);
-      }
-      b.appendChild(sub);
+      b.appendChild(cats);
+      pintarCategoria(b, arq);
     }
 
     // 3 · Monedas iniciales
     const nd = MONEDAS[S.arq] || 3;
     const sub2 = el('div', 'wiz-sub');
-    sub2.appendChild(el('span', 'wiz-lbl', `Créditos iniciales — ${nd}d6 × 10 cr`));
+    sub2.appendChild(el('span', 'wiz-lbl', `Créditos iniciales — ${nd}d6 × 10 cr` + (extraCr() ? ` + ${extraCr()}` : '')));
     const fila = el('div', 'wiz-attrpick');
     const caja = el('div', 'wiz-apick sel');
-    caja.appendChild(el('span', 'wiz-apick-n', 'Piezas de plata'));
+    caja.appendChild(el('span', 'wiz-apick-n', 'Créditos'));
     caja.appendChild(el('span', 'wiz-apick-v',
-      S.monedas == null ? '—' : String(S.monedas)));
+      S.monedas == null ? '—' : String(S.monedas + extraCr())));
     fila.appendChild(caja);
     const tirar = el('button', 'wiz-apick', S.monedas == null ? 'Tirar' : 'Volver a tirar');
     tirar.type = 'button';
@@ -1102,14 +1132,6 @@
     sub2.appendChild(fila);
     b.appendChild(sub2);
 
-    // 4 · Lo que llevan todos, sin elección
-    const sub3 = el('div', 'wiz-sub');
-    sub3.appendChild(el('span', 'wiz-lbl', 'Incluido para todos'));
-    const lista = PAQUETE.map(k => (app.DB.misc[k] || {}).name || k).concat(['Ropa de viaje']);
-    if (eq && eq.fijo.armors)  lista.push(app.DB.armors[armaduraFija(eq)].name);
-    if (eq && eq.fijo.shields) lista.push(app.DB.shields[eq.fijo.shields].name);
-    sub3.appendChild(el('p', 'wiz-hint', lista.join(' · ')));
-    b.appendChild(sub3);
   }
 
   const PINTORES = [pasoAtributos, pasoDescriptor, pasoArquetipo,
@@ -1132,7 +1154,8 @@
           return 'Elige tu bono de atributo';
         if (d.mutaciones) {
           const p = potencialMut(d.mutaciones);
-          if (p.libre > 0) return `Te queda ${p.libre} de Potencial por gastar`;
+          if (p.libre > 0) return `Potencial por gastar: ${p.libre}`;
+          if (d.mutaciones.atributos && !S.descMutAttr) return 'Elige el atributo de tus mutaciones';
           const am = d.afinidadMutacion;
           if (am && S.descMut.includes(am.opcion) && !S.descAfinFuente) return 'Elige la Fuente de tu Afinidad Mutante';
         }
@@ -1151,13 +1174,17 @@
         if (!S.bg) return 'Elige un Trasfondo';
         return S.bgSkills.length === 2 ? '' : `Elige ${2 - S.bgSkills.length} habilidad(es) más`;
       case 4:
-        { const nom = S.talentos.map(t => t.name), n = talentosOcupados(nom);
+        { const nom = S.talentos.map(t => t.name), n = ocupadosPor(nom);
           for (const [ini, e] of Object.entries(SEGUNDA_ELECCION))
             if (nom.includes(ini) && !nom.some(e.es)) return 'Elige tu ' + e.nombre;
           // Quitar una Iniciación o cambiar atributos puede dejar otro colgado.
           const todos = Object.values(app.DB.talents).flat();
           const mal = nom.find(x => { const t = todos.find(y => y.name === x); return t && !requisitosOk(t.req); });
           if (mal) return `Ya no cumples el requisito de ${mal}`;
+          if (nacido() && !nom.some(x => TALENTOS_NACIMIENTO.includes(x))) {
+            const p = talentosNacer();
+            if (p.length) return 'Falta tu Don de Nacimiento: ' + p.map(t => t.name).join(' o ');
+          }
           if (n > 3) return `Te sobra(n) ${n - 3} Talento(s)`;
           return n === 3 ? '' : `Elige ${3 - n} Talento(s) más`; }
       case 5:
@@ -1165,16 +1192,10 @@
         if (!S.savPoco) return 'Elige tu Salvación Poco Común';
         return S.nombre.trim() ? '' : 'Ponle un nombre';
       case 6:
-        if (!S.armas.length) return 'Elige tu arma';
-        if (EQUIPO_ARQ[S.arq] && !S.opcArq) {
-          // El aviso nombra lo que falta de verdad: al Audaz le falta la
-          // armadura, no «el equipo de tu Arquetipo».
-          const soloArmadura = EQUIPO_ARQ[S.arq].opciones.every(o => o.armor);
-          return soloArmadura ? 'Elige tu armadura' : 'Elige ' + EQUIPO_ARQ[S.arq].etiqueta.toLowerCase();
+        if (!S.comprar && S.cosas.length < N_COSAS) {
+          const n = N_COSAS - S.cosas.length;
+          return n === 1 ? 'Elige 1 cosa más' : `Elige ${n} cosas más`;
         }
-        if (S.opcArq === 'arma_extra' && !S.armaExtra) return 'Elige el arma ligera adicional';
-        if (EQUIPO_ARQ[S.arq]?.segunda && !S.opcArq2) return 'Elige escudo o segunda arma';
-        if (S.opcArq2 === 'arma2' && !S.arma2) return 'Elige la segunda arma';
         return S.monedas == null ? 'Tira tus monedas iniciales' : '';
     }
     return '';
@@ -1254,6 +1275,7 @@
     app._repintarOrigen && app._repintarOrigen();
     volcarElecciones();
     set('desc_eleccion_afinidad', S.descTruco);
+    set('desc_mut_attr', S.descMutAttr);
     // Mutaciones: casillas desc_mut_<slug> / desc_def_<slug> que pinta origen.js
     S.descMut.forEach(n => { const c = document.getElementById('desc_mut_' + slugId(n)); if (c) c.checked = true; });
     S.descDef.forEach(n => { const c = document.getElementById('desc_def_' + slugId(n)); if (c) c.checked = true; });
@@ -1303,37 +1325,32 @@
     // Solo si se llegó al paso de Equipo: a quien se sale en el Arquetipo
     // no se le mete en la mochila un macuto que no ha visto.
     const hayEquipo = S.paso >= 6;
-    const armasItems = hayEquipo ? S.armas.map(k => meter('weapons', k)).filter(Boolean) : [];
+    const cosas = hayEquipo && !S.comprar ? S.cosas : [];
+    const armas = cosas.filter(c => c.t === 'weapons').map(c => c.k);
+    const armasItems = [];
+    armas.forEach(k => { for (let i = esPareja(k) ? 2 : 1; i > 0; i--) armasItems.push(meter('weapons', k)); });
     // «Con su munición si es a distancia: un carcaj de 20 flechas o virotes,
     // 5 cargadores o, con una ametralladora, 5 cajas de cinta».
-    if (hayEquipo) {
-      const notas = S.armas.map(k => app.DB.weapons[k]).filter(w => w?.type === 'ranged').map(w => w.notes || '').join(' ');
+    armas.forEach(k => {
+      const w = app.DB.weapons[k], notas = w.notes || '';
+      if (/cargador/i.test(notas) && w.type !== 'ranged')         // Sable pistola: «viene con uno»
+        app.inventory.push({ uid: app._nextUid(), name: 'Cargador (10 disparos)', slots: 0, type: 'misc' });
+      if (w.type !== 'ranged') return;
       if (/carcaj/i.test(notas)) meter('misc', 'carcaj');
       if (/cargador/i.test(notas)) meter('misc', 'cargador');
       if (/caja de cinta/i.test(notas)) meter('misc', 'caja_cinta');
-    }
-    const eq = hayEquipo ? EQUIPO_ARQ[S.arq] : null;
+    });
     let armorItem = null, shieldItem = null;
-    if (eq) {
-      if (eq.fijo.armors)  armorItem  = meter('armors',  armaduraFija(eq));
-      if (eq.fijo.shields) shieldItem = meter('shields', eq.fijo.shields);
-      const o = eq.opciones.find(x => x.v === S.opcArq);
-      if (o) {
-        if (o.armor) armorItem = meter('armors', o.armor);
-        if (o.misc)  meter('misc', o.misc);
-        if (o.custom) app.inventory.push({
-          uid: app._nextUid(), name: o.custom, slots: 1, type: 'misc',
-        });
-        if (o.armaLigera && S.armaExtra) armasItems.push(meter('weapons', S.armaExtra));
-      }
-      const o2 = eq.segunda?.opciones.find(x => x.v === S.opcArq2);
-      if (o2?.shield) shieldItem = meter('shields', o2.shield);
-      if (o2?.armaComp && S.arma2) armasItems.push(meter('weapons', S.arma2));
-    }
+    cosas.forEach(c => {
+      if (c.t === 'armors')  { const i = meter('armors', c.k); armorItem = armorItem || i; }
+      if (c.t === 'shields') { const i = meter('shields', c.k); shieldItem = shieldItem || i; }
+      if (c.t === 'misc')    { const i = meter('misc', c.k); if (i && c.n) i.name = c.n; }
+      if (c.t === 'foco') app.inventory.push({ uid: app._nextUid(), name: 'Foco Desalineado', slots: 1, type: 'misc' });
+    });
     if (hayEquipo) {
       PAQUETE.forEach(k => meter('misc', k));
       app.inventory.push({ uid: app._nextUid(), name: 'Ropa de viaje', slots: 0, type: 'misc' });
-      app.gold = S.monedas || 0;
+      app.gold = (S.monedas || 0) + extraCr();
     }
 
     app.renderInventory();
@@ -1468,6 +1485,10 @@
       }
     }
 
+    // El atributo de las mutaciones, el mejor de los que se pueden elegir.
+    if (d.mutaciones?.atributos)
+      S.descMutAttr = d.mutaciones.atributos.slice().sort((x, y) => total(y) - total(x))[0];
+
     // 5 · Truco de la Fuente que abra la Afinidad. El campo guarda el NOMBRE
     //     y el desplegable del paso ofrece `type === 'trick'`: se usa el mismo
     //     criterio, o el valor no casaría con ninguna opción. Cada
@@ -1490,7 +1511,12 @@
     //     con requisitos sin cumplir.
     S.talentos = [];
     // Tres que ocupen espacio: el Dominio y la Gracia vienen aparte.
-    const ocupados = () => talentosOcupados(S.talentos.map(t => t.name));
+    // El Don de Nacimiento, primero: no ocupa espacio.
+    if (nacido()) {
+      const p = talentosNacer();
+      if (p.length) S.talentos.push(talentoPorNombre(azar(p).name));
+    }
+    const ocupados = () => ocupadosPor(S.talentos.map(t => t.name));
     for (let i = 0; i < 12 && ocupados() < 3; i++) {
       const posibles = [];
       conContexto(() => {
@@ -1521,32 +1547,18 @@
     //     aquí se añade el requisito de FUE del arma, que el Audaz ignora.
     const fuerza = total('FUE');
     const puede = w => a.ignoresGearReq || !w.req_FUE || fuerza >= w.req_FUE;
-    const pool2 = barajar(armasPermitidas().filter(par => puede(par[1])));
-    S.armas = [];
-    if (pool2.length) {
-      S.armas.push(pool2[0][0]);
-      // El tope depende de si la primera es simple: se consulta, no se asume.
-      if (topeArmas() > 1 && pool2[1]) S.armas.push(pool2[1][0]);
-    }
-    const eq = EQUIPO_ARQ[S.arq];
-    if (eq && eq.opciones.length) {
-      // El Traje balístico depende del escenario: no se sortea.
-      const o = azar(eq.opciones.filter(x => x.v !== 'traje_balistico'));
-      S.opcArq = o.v;
-      if (o.armaLigera) {
-        const ligeras = Object.entries(app.DB.weapons)
-          .filter(par => par[0] !== 'desarmado' && esLigera(par[1]) && puede(par[1]));
-        if (ligeras.length) S.armaExtra = azar(ligeras)[0];
-      }
-    }
-    if (eq && eq.segunda) {
-      const o2 = azar(eq.segunda.opciones);
-      S.opcArq2 = o2.v;
-      if (o2.armaComp) {
-        const pool3 = armasPermitidas().filter(par => puede(par[1]));
-        if (pool3.length) S.arma2 = azar(pool3)[0];
-        else S.opcArq2 = 'escudo';
-      }
+    // Un arma; armadura si tiene competencia; y lo demás, escudo, objeto o
+    // créditos. Ni avanzadas ni Traje balístico: dependen del escenario.
+    const pool2 = armasPermitidas().filter(([, w]) => puede(w) && !esAvanzada(w));
+    S.cosas = []; S.comprar = false;
+    if (pool2.length) S.cosas.push({ t: 'weapons', k: azar(pool2)[0] });
+    const arms = armadurasPermitidas().filter(([id, x]) => id !== 'traje_balistico' && puede(x));
+    if (arms.length) S.cosas.push({ t: 'armors', k: azar(arms)[0] });
+    const dosManos = S.cosas[0] && tieneProp(app.DB.weapons[S.cosas[0].k], 'Dos Manos');
+    while (S.cosas.length < N_COSAS) {
+      if (S.arq === 'audaz' && !dosManos && Math.random() < .6) S.cosas.push({ t: 'shields', k: 'escudo' });
+      else if (Math.random() < .25) S.cosas.push({ t: 'cr' });
+      else { const [id, , n] = azar(objetosPermitidos()); S.cosas.push(n ? { t: 'misc', k: id, n } : { t: 'misc', k: id }); }
     }
     let m = 0; const nd = MONEDAS[S.arq] || 3;
     for (let i = 0; i < nd; i++) m += d6();

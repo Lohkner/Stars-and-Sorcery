@@ -83,15 +83,21 @@ const SEGUNDA_ELECCION = {
   'Iniciado en Juramento': { nombre: 'Gracia',        es: n => /^Gracia (de|del) /.test(n) },
   'Iniciado en Pacto':     { nombre: 'Don de Pacto',  es: n => DONES_PACTO.includes(n) },
 };
+/** Mutación «Don de Nacimiento» (Manual v103): uno de estos cuatro Talentos
+    viene de nacimiento y no ocupa espacio. */
+const DON_NACIMIENTO = 'Don de Nacimiento';
+const TALENTOS_NACIMIENTO = ['Sangre de Gigante', 'Paso Etéreo', 'Reflejos de Ladrón', 'Furia Primal'];
+const tieneDonNacimiento = () => !!document.getElementById('desc_mut_don_de_nacimiento')?.checked;
 /** Espacios de Talento que ocupa una lista de nombres. */
-function talentosOcupados(nombres) {
+function talentosOcupados(nombres, nacimiento) {
   const n = nombres.filter(x => !talentoIncluido(x)).length;
   const donGratis = nombres.includes('Iniciado en Pacto') && nombres.some(x => DONES_PACTO.includes(x));
-  return n - (donGratis ? 1 : 0);
+  const nacido = nacimiento && nombres.some(x => TALENTOS_NACIMIENTO.includes(x));
+  return n - (donGratis ? 1 : 0) - (nacido ? 1 : 0);
 }
 /** Talentos elegidos en la ficha que sí ocupan espacio. */
 function talentosQueCuentan() {
-  return talentosOcupados([...document.querySelectorAll('input[name="chk_talents_hidden"]')].map(h => h.value));
+  return talentosOcupados([...document.querySelectorAll('input[name="chk_talents_hidden"]')].map(h => h.value), tieneDonNacimiento());
 }
 /** Nombre del Grado de Maestría (Manual Cap.VI §1) */
 const SKILL_GRADE_NAMES = ['Novato','Entrenado','Hábil','Especialista','Maestro','Maestría Absoluta'];
@@ -270,6 +276,10 @@ const TALENT_ID_RENAMES = {
 
   /* Compendio v75 (30-12-2026): mismo Talento, nombre nuevo. */
   lancero_marcial:             'guardia_real',
+
+  /* Compendio v100 (1-1-2027): mismo Talento, nombre nuevo. */
+  golpe_de_conmocion:          'golpe_interno',
+  vinculo_de_falacia:          'vinculo_del_relicario',
 };
 
 /** Trucos renombrados en el Catálogo Official del 02-12-2026. La Afinidad

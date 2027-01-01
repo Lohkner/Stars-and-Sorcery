@@ -112,16 +112,21 @@
   };
 
   /* ── Mutaciones del Mutante (Manual v1) ─────────────────────────
-     No son desplegables: se compran con Potencial (3, más 1 por cada
-     Deformidad, hasta dos). Son casillas `desc_mut` / `desc_def`, así que
+     No son desplegables: se compran con Potencial (3, más lo que
+     dé cada Deformidad, hasta dos; nunca más de 6). Son casillas `desc_mut` / `desc_def`, así que
      gatherCharData las guarda sin código propio. */
+  function potencialTotal(m, defs) {
+    const da = n => -((m.deformidades || []).find(o => o[0] === n) || [0, 0])[1];
+    return Math.min(m.maxPotencial ?? 6, (m.potencial || 0) + defs.reduce((t, n) => t + da(n), 0));
+  }
+  app._potencialTotal = potencialTotal;      // el Asistente usa la misma cuenta
   function estadoMutaciones() {
     const m = descActual()?.mutaciones;
     if (!m) return null;
     const coste = n => (m.opciones.find(o => o[0] === n) || [0, 0])[1];
     const muts = [...document.querySelectorAll('#desc_mutaciones input[name="desc_mut"]:checked')].map(c => c.value);
     const defs = [...document.querySelectorAll('#desc_mutaciones input[name="desc_def"]:checked')].map(c => c.value);
-    const total = (m.potencial || 0) + defs.length;
+    const total = potencialTotal(m, defs);
     const gastado = muts.reduce((t, n) => t + coste(n), 0);
     return { m, muts, defs, total, gastado, coste };
   }
@@ -137,13 +142,15 @@
     });
     document.querySelectorAll('#desc_mutaciones input[name="desc_def"]').forEach(cb => {
       // Quitar una Deformidad no puede dejar el Potencial en negativo.
-      cb.disabled = cb.checked ? libre < 1 : e.defs.length >= (e.m.maxDeformidades ?? 2);
+      cb.disabled = cb.checked
+        ? potencialTotal(e.m, e.defs.filter(x => x !== cb.value)) < e.gastado && libre >= 0
+        : e.defs.length >= (e.m.maxDeformidades ?? 2);
       cb.closest('.mut-op')?.classList.toggle('is-off', cb.disabled);
     });
     const c = $('mut_potencial');
     if (c) {
-      c.textContent = `Potencial ${e.gastado} / ${e.total}`;
-      c.classList.toggle('mut-cont--falta', libre > 0);
+      c.textContent = `Potencial ${e.gastado} / ${e.total}` + (libre < 0 ? ` · te pasas por ${-libre}` : '');
+      c.classList.toggle('mut-cont--falta', libre !== 0);
     }
   }
 
@@ -199,7 +206,7 @@
       });
     };
     lista(m.opciones, 'desc_mut', '');
-    lista(m.deformidades || [], 'desc_def', `Deformidades — hasta ${m.maxDeformidades ?? 2}, cada una da 1 de Potencial`);
+    lista(m.deformidades || [], 'desc_def', `Deformidades — hasta ${m.maxDeformidades ?? 2}, dan Potencial (máximo ${m.maxPotencial ?? 6} en total)`);
     host.appendChild(wrap);
     limitarMutaciones();
   }
@@ -238,6 +245,9 @@
     const e = estadoMutaciones();
     if (e) {
       const efecto = (arr, n) => (arr.find(o => o[0] === n) || [])[2] || '';
+      const at = $('desc_mut_attr')?.value;
+      if (at) out.push({ etiqueta: 'Mutaciones', valor: 'Mutaciones con ' + at,
+        texto: `De este atributo salen la CD (8 + PB + ½ Nivel + MOD ${at}) y los ataques (1d20 + PB + MOD ${at}) de tus mutaciones, salvo que digan otra cosa.` });
       e.muts.forEach(n => out.push({ etiqueta: 'Mutación', valor: n, texto: efecto(e.m.opciones, n) }));
       e.defs.forEach(n => out.push({ etiqueta: 'Deformidad', valor: n, texto: efecto(e.m.deformidades || [], n) }));
     }
@@ -377,6 +387,9 @@
       const fuente = app._afinidadFuente(previos);
       if (fuente) pintarAfinidad(fuente);
     }
+    // Alterado: un solo atributo para la CD y los ataques de sus mutaciones.
+    if (d.mutaciones?.atributos)
+      host.appendChild(mkSelect('desc_mut_attr', 'Atributo de tus mutaciones', d.mutaciones.atributos, previos['desc_mut_attr']));
     // Alterado: con la mutación Afinidad Mutante elige qué Fuente abre.
     const am = d.afinidadMutacion;
     if (am && $('desc_mut_' + slugId(am.opcion))?.checked) {

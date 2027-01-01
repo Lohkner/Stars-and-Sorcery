@@ -1,4 +1,14 @@
-# S&S Companion — v99.0
+# S&S Companion — v100.0
+
+## Novedades v100.0 — Manuales Official del 1-1-2027 (Manual v103, Compendio v100, Catálogo v83)
+
+`CACHE_VERSION` sube a `ss-companion-v178` y `RULES_DATA_VERSION` a `v1-official-d30`.
+
+- **Equipo inicial nuevo:** el equipo básico para todos y tres cosas a elegir de una lista (se pueden repetir), o ninguna y 150 cr más para comprar. Ya no hay paquete por Arquetipo.
+- **Alterado (Mutante):** 42 mutaciones y 14 Deformidades. Las Deformidades dan el Potencial que indican (−1 o −2), con un máximo de 6 en total. Se elige el atributo de las mutaciones. Regeneración cuesta ahora 3; Don de Nacimiento da un Talento que no ocupa espacio.
+- **Talentos:** nuevos Manipular Metal, Mutación Mejorada y Caos Desatado. Son 295. Golpe de Conmoción pasa a Golpe Interno y Vínculo de Falacia a Vínculo del Relicario, también en las fichas guardadas. Cada Gracia lista sus seis Axiomas.
+- **Axiomas:** 26 nombres nuevos (un Truco, Mal Fario, y dos rituales) y unas 60 entradas con reglas o texto cambiados. Son 591 entradas.
+- **Equipo:** Malla de percusión, propiedad Doble, y precio en todas las armas.
 
 ## Novedades v99.0 — Manuales Official del 30-12-2026 (Manual v69, Compendio v75, Catálogo v54)
 
